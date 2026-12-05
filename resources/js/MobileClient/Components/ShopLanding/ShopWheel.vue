@@ -140,7 +140,7 @@ export default {
             wonPrize: null,
             // Пересчитанные скидки: максимум 30%
             sectors: [
-                { label: '5%',  color: '#ff7a00', code: 'WHEEL5' },
+                { label: '5%',  color: '#12b8a6', code: 'WHEEL5' },
                 { label: '10%', color: '#8b5cf6', code: 'WHEEL10' },
                 { label: '5%',  color: '#10b981', code: 'WHEEL5B' },
                 { label: '15%', color: '#3b82f6', code: 'WHEEL15' },
@@ -264,7 +264,7 @@ export default {
             return 0;
         },
         confettiStyle(i) {
-            const colors = ['#ff7a00', '#8b5cf6', '#10b981', '#3b82f6', '#ec4899', '#fbbf24'];
+            const colors = ['#12b8a6', '#8b5cf6', '#10b981', '#3b82f6', '#ec4899', '#fbbf24'];
             return {
                 '--x': (Math.random() - 0.5) * 400 + 'px',
                 '--y': (Math.random() - 0.5) * 400 + 'px',
@@ -287,7 +287,7 @@ export default {
 
     &::before {
         content: ''; position: absolute; inset: 0;
-        background: radial-gradient(circle at 30% 50%, rgba(255, 122, 0, 0.15) 0%, transparent 50%);
+        background: radial-gradient(circle at 30% 50%, rgba(39, 199, 189, 0.15) 0%, transparent 50%);
     }
 }
 
@@ -299,10 +299,10 @@ export default {
 
 .section-badge {
     display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(255, 122, 0, 0.15); color: var(--primary);
+    background: rgba(39, 199, 189, 0.15); color: var(--primary);
     padding: 8px 16px; border-radius: 50px; font-weight: 700;
     font-size: 0.9rem; margin-bottom: 1rem;
-    border: 1px solid rgba(255, 122, 0, 0.3);
+    border: 1px solid rgba(39, 199, 189, 0.3);
 }
 
 .wheel-title { font-size: 2.5rem; font-weight: 900; margin-bottom: 1rem; line-height: 1.2; }
@@ -412,7 +412,7 @@ export default {
 
 .win-icon {
     width: 80px; height: 80px; border-radius: 50%;
-    background: linear-gradient(135deg, #ffd700 0%, #ff9500 100%);
+    background: linear-gradient(135deg, #ffd700 0%, #0d9488 100%);
     color: white; font-size: 2.5rem;
     display: flex; align-items: center; justify-content: center;
     margin: 0 auto 1.5rem;
@@ -500,9 +500,9 @@ export default {
 
     // Состояние: отмечено
     input[type="checkbox"]:checked + .checkmark {
-        background: var(--primary, #ff7a00);
-        border-color: var(--primary, #ff7a00);
-        box-shadow: 0 0 12px rgba(255, 122, 0, 0.4);
+        background: var(--primary, #12b8a6);
+        border-color: var(--primary, #12b8a6);
+        box-shadow: 0 0 12px rgba(39, 199, 189, 0.4);
 
         &::after {
             opacity: 1;
@@ -512,7 +512,7 @@ export default {
 
     .policy-text {
         a {
-            color: var(--primary, #ff7a00);
+            color: var(--primary, #12b8a6);
             text-decoration: underline;
             text-underline-offset: 3px;
             font-weight: 600;
@@ -525,4 +525,14 @@ export default {
         }
     }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.shop-wheel { padding:76px 0; }
+.shop-wheel .wheel-wrapper { border-radius:28px; overflow:hidden; box-shadow:0 20px 50px rgba(16,33,58,.10); }
 </style>

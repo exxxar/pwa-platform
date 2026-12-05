@@ -323,7 +323,7 @@ export default {
         &:hover {
             background: white;
             transform: translateY(-2px);
-            color: var(--primary, #ff7a00);
+            color: var(--primary, #12b8a6);
         }
     }
 }
@@ -483,7 +483,7 @@ export default {
     height: 36px;
     border-radius: 10px;
     background: rgba(var(--primary-rgb, 255, 122, 0), 0.1);
-    color: var(--primary, #ff7a00);
+    color: var(--primary, #12b8a6);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -530,7 +530,7 @@ export default {
 }
 
 .info-link {
-    color: var(--primary, #ff7a00);
+    color: var(--primary, #12b8a6);
     text-decoration: none;
     font-weight: 600;
     font-size: 0.85rem;
@@ -650,9 +650,9 @@ export default {
     cursor: pointer;
 
     &.primary {
-        background: var(--primary, #ff7a00);
+        background: var(--primary, #12b8a6);
         color: white;
-        &:hover { background: var(--primary-dark, #e56f00); transform: translateY(-2px); }
+        &:hover { background: var(--primary-dark, #0e9f93); transform: translateY(-2px); }
     }
     &.secondary {
         background: var(--light, #fffdf8);
@@ -805,4 +805,13 @@ export default {
     .action-buttons { flex-direction: column; }
     .btn-action { width: 100%; }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.partner-banner { border-radius:26px; overflow:hidden; box-shadow:0 18px 48px rgba(16,33,58,.10); }
 </style>

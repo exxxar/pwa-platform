@@ -322,7 +322,7 @@ export default {
     position: absolute;
     top: 24px;
     left: 24px;
-    background: var(--primary, #ff7a00);
+    background: var(--primary, #12b8a6);
     color: white;
     padding: 6px 14px;
     border-radius: 20px;
@@ -356,7 +356,7 @@ export default {
 .price-current {
     font-size: 2rem;
     font-weight: 900;
-    color: var(--primary, #ff7a00);
+    color: var(--primary, #12b8a6);
 }
 
 .price-old {
@@ -417,7 +417,7 @@ export default {
     &::-webkit-scrollbar-thumb {
         background: var(--gray, #ccc);
         border-radius: 3px;
-        &:hover { background: var(--primary, #ff7a00); }
+        &:hover { background: var(--primary, #12b8a6); }
     }
 }
 
@@ -461,7 +461,7 @@ export default {
     background: var(--light, #f8f9fa);
     padding: 1rem;
     border-radius: 12px;
-    border-left: 3px solid var(--primary, #ff7a00);
+    border-left: 3px solid var(--primary, #12b8a6);
 }
 
 .review-header {
@@ -485,7 +485,7 @@ export default {
 .review-title {
     font-size: 0.85rem;
     font-weight: 600;
-    color: var(--primary, #ff7a00);
+    color: var(--primary, #12b8a6);
 }
 
 .stars i {
@@ -518,7 +518,7 @@ export default {
         gap: 6px;
         font-size: 0.8rem;
         font-weight: 700;
-        color: var(--primary, #ff7a00);
+        color: var(--primary, #12b8a6);
         margin-bottom: 4px;
     }
 
@@ -582,7 +582,7 @@ export default {
 
 .add-btn {
     flex: 1;
-    background: var(--primary, #ff7a00);
+    background: var(--primary, #12b8a6);
     color: white;
     border: none;
     padding: 12px 20px;
@@ -598,7 +598,7 @@ export default {
     box-shadow: 0 4px 12px rgba(var(--primary-rgb, 255, 122, 0), 0.3);
 
     &:hover:not(:disabled) {
-        background: var(--primary-dark, #e56f00);
+        background: var(--primary-dark, #0e9f93);
         transform: translateY(-2px);
         box-shadow: 0 6px 16px rgba(var(--primary-rgb, 255, 122, 0), 0.4);
     }
@@ -621,4 +621,14 @@ export default {
 .modal-fade-enter-from, .modal-fade-leave-to {
     opacity: 0;
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.product-modal { border-radius:26px; overflow:hidden; box-shadow:0 28px 90px rgba(8,24,44,.25); }
+.product-modal button { border-radius:12px; }
 </style>

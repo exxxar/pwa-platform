@@ -23,6 +23,16 @@
                             <label>{{ config.messageLabel }}</label>
                             <textarea v-model="form.message" rows="4"></textarea>
                         </div>
+                        <div class="personal-consent-group">
+                            <label class="personal-consent-item">
+                                <input v-model="form.personal_data_consent" type="checkbox" required>
+                                <span>Я даю согласие {{ consentOperator }} на обработку моих персональных данных (ФИО, телефон, e-mail и иных сведений, которые я указываю) для обработки обращения, предоставления услуг и связи со мной. <a href="/personal-data-consent" target="_blank" rel="noopener noreferrer">Полный текст согласия</a>.</span>
+                            </label>
+                            <label class="personal-consent-item">
+                                <input v-model="form.third_party_data_consent" type="checkbox" required>
+                                <span>Я даю согласие на передачу моих персональных данных партнёрам, подрядчикам, исполнителям и сервисам связи, привлекаемым для обработки обращения и оказания услуг, в необходимом для этого объёме. <a href="/personal-data-consent#third-parties" target="_blank" rel="noopener noreferrer">Подробнее о передаче данных</a>.</span>
+                            </label>
+                        </div>
                         <button type="submit" class="submit-btn">
                             {{ config.submitText }}
                         </button>
@@ -40,19 +50,27 @@ export default {
         config: Object,
     },
     emits: ['close', 'submit'],
+    computed: {
+        consentOperator() {
+            const tenant = window.Tenant || {};
+            return tenant.legal_name || tenant.company_name || tenant.name || 'организации';
+        },
+    },
     data() {
         return {
             form: {
                 name: '',
                 phone: '',
                 message: '',
+                personal_data_consent: false,
+                third_party_data_consent: false,
             },
         };
     },
     methods: {
         submit() {
             this.$emit('submit', this.form);
-            this.form = { name: '', phone: '', message: '' };
+            this.form = { name: '', phone: '', message: '', personal_data_consent: false, third_party_data_consent: false };
         },
     },
 };
@@ -158,7 +176,7 @@ export default {
 
     &:hover {
         transform: translateY(-2px);
-        box-shadow: 0 10px 20px rgba(255, 122, 0, 0.25);
+        box-shadow: 0 10px 20px rgba(39, 199, 189, 0.25);
     }
 }
 
@@ -169,4 +187,21 @@ export default {
 .modal-fade-enter-from, .modal-fade-leave-to {
     opacity: 0;
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.modal-container { border-radius:24px; box-shadow:0 25px 80px rgba(8,24,44,.22); }
+.modal-container input, .modal-container textarea, .modal-container select { border-radius:12px; }
+</style>
+
+<style lang="scss">
+.personal-consent-group { display:flex; flex-direction:column; gap:12px; margin:18px 0; padding:14px; border:1px solid #e3eaf0; border-radius:14px; background:#f7fafc; }
+.personal-consent-item { display:flex; align-items:flex-start; gap:10px; color:#26364b; font-size:12px; line-height:1.55; cursor:pointer; }
+.personal-consent-item input { flex:0 0 17px; width:17px; height:17px; margin-top:2px; accent-color:#12b8a6; }
+.personal-consent-item a { color:#087f78; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
 </style>

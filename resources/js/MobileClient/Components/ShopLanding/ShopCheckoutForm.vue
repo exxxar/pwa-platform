@@ -195,6 +195,18 @@
                                         </label>
                                     </div>
                                 </div>
+
+                                <div class="personal-consent-group" aria-label="Согласия на обработку персональных данных">
+                                    <label class="personal-consent-item">
+                                        <input v-model="personalDataConsent" type="checkbox">
+                                        <span>Я даю согласие {{ consentOperator }} на обработку моих персональных данных (ФИО, телефон, e-mail и иных сведений, которые я указываю) для обработки заявки, предоставления услуг, подготовки и исполнения договора, а также связи со мной и информирования о статусе заказа. <a href="/personal-data-consent" target="_blank" rel="noopener noreferrer">Полный текст согласия</a>.</span>
+                                    </label>
+                                    <label class="personal-consent-item">
+                                        <input v-model="thirdPartyConsent" type="checkbox">
+                                        <span>Я даю согласие на передачу моих персональных данных партнёрам, подрядчикам, исполнителям, службам доставки, платёжным и коммуникационным сервисам, участвующим в обработке заявки и оказании услуг, в объёме, необходимом для этих целей. <a href="/personal-data-consent#third-parties" target="_blank" rel="noopener noreferrer">Подробнее о передаче данных</a>.</span>
+                                    </label>
+                                    <p v-if="!personalDataConsent || !thirdPartyConsent" class="personal-consent-hint">Для оформления заказа необходимо отметить оба согласия.</p>
+                                </div>
                             </div>
                         </form>
                     </div>
@@ -282,6 +294,8 @@ export default {
                 delivery_details: {}
             },
             offerAgreement: true,
+            personalDataConsent: false,
+            thirdPartyConsent: false,
             spentTime: 0,
             loadingDelivery: false,
             errorDeliveryPriceMessage: null,
@@ -295,6 +309,7 @@ export default {
     computed: {
         tenant() { return window.Tenant || null; },
         settings() { return this.tenant?.settings || {}; },
+        consentOperator() { return this.tenant?.legal_name || this.tenant?.company_name || this.tenant?.name || 'организации'; },
 
         finalTotal() {
             const delivery = this.localDeliveryForm.need_pickup ? 0 : (this.localDeliveryForm.delivery_price || 0);
@@ -320,7 +335,7 @@ export default {
             if (this.currentStep === 0) {
                 return this.sumIsValid && this.isStep1Valid && this.spentTime <= 0;
             }
-            return this.spentTime <= 0;
+            return this.spentTime <= 0 && this.personalDataConsent && this.thirdPartyConsent;
         }
     },
 
@@ -439,6 +454,10 @@ export default {
             }
 
             if (this.currentStep === 1) {
+                if (!this.personalDataConsent || !this.thirdPartyConsent) {
+                    this.$notify?.({ title: 'Необходимо согласие', text: 'Подтвердите оба согласия на обработку персональных данных.', type: 'warning' });
+                    return;
+                }
                 await this.submitOrder();
             }
         },
@@ -449,6 +468,8 @@ export default {
             try {
                 const data = new FormData();
                 data.append("display_type", this.settings.shop_display_type || 0);
+                data.append("personal_data_consent", this.personalDataConsent ? '1' : '0');
+                data.append("third_party_data_consent", this.thirdPartyConsent ? '1' : '0');
 
                 Object.keys(this.localDeliveryForm).forEach(key => {
                     const item = this.localDeliveryForm[key];
@@ -1220,4 +1241,23 @@ export default {
         }
     }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.checkout-modal { border-radius:26px; box-shadow:0 28px 90px rgba(8,24,44,.25); overflow:hidden; }
+.checkout-modal input, .checkout-modal select, .checkout-modal textarea { border-radius:12px; border:1px solid #dfe8ed; }
+.checkout-modal input:focus, .checkout-modal select:focus, .checkout-modal textarea:focus { border-color:#12b8a6; box-shadow:0 0 0 4px rgba(18,184,166,.12); outline:0; }
+</style>
+
+<style lang="scss">
+.personal-consent-group { display:flex; flex-direction:column; gap:12px; margin:18px 0 6px; padding:16px; border:1px solid var(--bs-border-color, #dce4ee); border-radius:14px; background:var(--bs-body-bg, #fff); }
+.personal-consent-item { display:flex; align-items:flex-start; gap:10px; color:var(--bs-body-color, #18263a); font-size:12px; line-height:1.55; cursor:pointer; }
+.personal-consent-item input { flex:0 0 17px; width:17px; height:17px; margin-top:2px; accent-color:var(--forma-primary, #12b8a6); }
+.personal-consent-item a { color:var(--forma-primary, #0d9488); text-decoration:underline; text-underline-offset:2px; font-weight:700; }
+.personal-consent-hint { margin:0 0 0 27px; color:var(--bs-secondary-color, #718096); font-size:11px; }
 </style>

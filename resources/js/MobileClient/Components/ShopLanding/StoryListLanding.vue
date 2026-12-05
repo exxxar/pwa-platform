@@ -152,7 +152,7 @@ $text: var(--bs-body-color, #333333);
         right: 0;
         height: 100%;
         width: 4px;
-        background: linear-gradient(90deg, #FF9800 0%, var(--bs-accent, #bb038b) 100%);
+        background: linear-gradient(90deg, #27c7bd 0%, var(--bs-accent, #6b9fba) 100%);
         opacity: 0.9;
     }*/
 }
@@ -272,4 +272,11 @@ $text: var(--bs-body-color, #333333);
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
     }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
 </style>

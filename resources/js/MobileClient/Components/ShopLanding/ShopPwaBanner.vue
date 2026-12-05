@@ -110,8 +110,8 @@ export default {
 
 <style lang="scss" scoped>
 // Переменные (с фоллбэками на случай, если они не определены глобально)
-$primary: var(--primary, #ff8a00);
-$primary-light: var(--primary-light, #ffb347);
+$primary: var(--primary, #0fa99b);
+$primary-light: var(--primary-light, #72ddd2);
 $dark: var(--dark, #0f172a);
 $gray: var(--gray, #64748b);
 $light: var(--light, #f8fafc);
@@ -452,4 +452,13 @@ $light: var(--light, #f8fafc);
         height: 100%;
     }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.pwa-banner { border-radius:24px; overflow:hidden; }
 </style>

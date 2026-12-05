@@ -191,17 +191,17 @@ export default {
     gap: 6px;
     padding: 0.7rem 1.2rem;
     background: white;
-    border: 2px solid var(--primary, #ff7a00);
+    border: 2px solid var(--primary, #12b8a6);
     border-radius: 50px;
     font-weight: 700;
     font-size: 0.9rem;
     cursor: pointer;
-    color: var(--primary, #ff7a00);
+    color: var(--primary, #12b8a6);
     transition: all 0.2s ease;
     white-space: nowrap;
 
     &:hover {
-        background: var(--primary, #ff7a00);
+        background: var(--primary, #12b8a6);
         color: white;
     }
 }
@@ -243,16 +243,16 @@ export default {
     }
 
     &:hover {
-        border-color: var(--primary, #ff7a00);
-        color: var(--primary, #ff7a00);
-        i { color: var(--primary, #ff7a00); }
+        border-color: var(--primary, #12b8a6);
+        color: var(--primary, #12b8a6);
+        i { color: var(--primary, #12b8a6); }
     }
 
     &.active {
-        background: linear-gradient(135deg, var(--primary, #ff7a00) 0%, var(--primary-light, #ffb300) 100%);
+        background: linear-gradient(135deg, var(--primary, #12b8a6) 0%, var(--primary-light, #12b8a6) 100%);
         color: white;
         border-color: transparent;
-        box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
+        box-shadow: 0 4px 12px rgba(39, 199, 189, 0.3);
         i { color: white; }
     }
 }
@@ -278,11 +278,11 @@ export default {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 
     &:hover:not(.swiper-button-disabled) {
-        background: var(--primary, #ff7a00);
+        background: var(--primary, #12b8a6);
         color: white;
-        border-color: var(--primary, #ff7a00);
+        border-color: var(--primary, #12b8a6);
         transform: translateY(-50%) scale(1.1);
-        box-shadow: 0 6px 16px rgba(255, 122, 0, 0.3);
+        box-shadow: 0 6px 16px rgba(39, 199, 189, 0.3);
     }
 
     i {
@@ -327,4 +327,15 @@ export default {
         }
     }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.shop-categories { padding-top:22px; padding-bottom:22px; }
+.shop-categories .category-btn, .shop-categories .show-all-btn { border-radius:14px; transition:all .2s ease; }
+.shop-categories .category-btn.active { box-shadow:0 8px 20px rgba(18,184,166,.16); }
 </style>

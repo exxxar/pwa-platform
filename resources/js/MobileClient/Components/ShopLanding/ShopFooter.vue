@@ -323,4 +323,15 @@ export default {
         justify-content: center;
     }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.shop-footer { border-top:1px solid rgba(255,255,255,.08); }
+.shop-footer .social-link { border-radius:12px; transition:all .2s ease; }
+.shop-footer .social-link:hover { transform:translateY(-3px); }
 </style>

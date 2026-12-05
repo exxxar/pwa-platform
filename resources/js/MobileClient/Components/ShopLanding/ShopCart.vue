@@ -642,13 +642,13 @@ export default {
 
     .total-price, .summary-value {
         font-size: 1.4rem;
-        color: var(--primary, #ff7a00);
+        color: var(--primary, #12b8a6);
     }
 
     .btn-checkout {
         width: 100%;
         padding: 16px;
-        background: linear-gradient(135deg, var(--primary, #ff7a00) 0%, var(--primary-light, #ffb300) 100%);
+        background: linear-gradient(135deg, var(--primary, #12b8a6) 0%, var(--primary-light, #12b8a6) 100%);
         color: white;
         border: none;
         border-radius: 16px;
@@ -658,12 +658,12 @@ export default {
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 8px 20px rgba(255, 122, 0, 0.25);
+        box-shadow: 0 8px 20px rgba(39, 199, 189, 0.25);
         transition: all 0.2s;
 
         &:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 12px 24px rgba(255, 122, 0, 0.35);
+            box-shadow: 0 12px 24px rgba(39, 199, 189, 0.35);
         }
 
         &:disabled {
@@ -725,7 +725,7 @@ export default {
 
     .item-price {
         font-size: 0.9rem;
-        color: var(--primary, #ff7a00);
+        color: var(--primary, #12b8a6);
         font-weight: 700;
         margin-bottom: 12px;
     }
@@ -751,8 +751,8 @@ export default {
 
             &:hover:not(:disabled) {
                 background: var(--light, #f8f9fa);
-                border-color: var(--primary, #ff7a00);
-                color: var(--primary, #ff7a00);
+                border-color: var(--primary, #12b8a6);
+                color: var(--primary, #12b8a6);
             }
 
             &:disabled {
@@ -807,7 +807,7 @@ export default {
         font-size: 3.5rem;
         margin-bottom: 16px;
         opacity: 0.2;
-        color: var(--primary, #ff7a00);
+        color: var(--primary, #12b8a6);
     }
 
     p {
@@ -817,7 +817,7 @@ export default {
     }
 
     .btn-primary {
-        background: var(--primary, #ff7a00);
+        background: var(--primary, #12b8a6);
         color: white;
         border: none;
         padding: 12px 28px;
@@ -827,7 +827,7 @@ export default {
         transition: all 0.2s;
 
         &:hover {
-            background: var(--primary-dark, #e56f00);
+            background: var(--primary-dark, #0e9f93);
             transform: translateY(-2px);
         }
     }
@@ -873,10 +873,10 @@ export default {
 }
 
 .step-item.active .step-circle {
-    background: var(--primary, #ff7a00);
+    background: var(--primary, #12b8a6);
     border-color: var(--primary);
     color: white;
-    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
+    box-shadow: 0 4px 12px rgba(39, 199, 189, 0.3);
 }
 
 .step-item.completed .step-circle {
@@ -894,7 +894,7 @@ export default {
 }
 
 .step-item.active .step-label {
-    color: var(--primary, #ff7a00);
+    color: var(--primary, #12b8a6);
 }
 
 .step-connector {
@@ -967,7 +967,7 @@ export default {
     left: 0;
     right: 0;
     height: 100px;
-    background: linear-gradient(135deg, var(--primary, #ff7a00) 0%, var(--primary-light, #ffb300) 100%);
+    background: linear-gradient(135deg, var(--primary, #12b8a6) 0%, var(--primary-light, #12b8a6) 100%);
     border-radius: 24px 24px 0 0;
 }
 
@@ -989,7 +989,7 @@ export default {
     align-items: center;
     justify-content: center;
     font-size: 2rem;
-    color: var(--primary, #ff7a00);
+    color: var(--primary, #12b8a6);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
     border: 4px solid var(--light, #fffdf8);
     animation: iconBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s backwards;
@@ -1021,7 +1021,7 @@ export default {
     margin: 0 0 20px;
 
     strong {
-        color: var(--primary, #ff7a00);
+        color: var(--primary, #12b8a6);
         font-weight: 700;
     }
 }
@@ -1076,7 +1076,7 @@ export default {
 
     &.price {
         font-size: 1.1rem;
-        color: var(--primary, #ff7a00);
+        color: var(--primary, #12b8a6);
     }
 
     &.status {
@@ -1112,13 +1112,13 @@ export default {
     transition: all 0.2s ease;
 
     &.primary {
-        background: linear-gradient(135deg, var(--primary, #ff7a00) 0%, var(--primary-light, #ffb300) 100%);
+        background: linear-gradient(135deg, var(--primary, #12b8a6) 0%, var(--primary-light, #12b8a6) 100%);
         color: white;
-        box-shadow: 0 8px 20px rgba(255, 122, 0, 0.25);
+        box-shadow: 0 8px 20px rgba(39, 199, 189, 0.25);
 
         &:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 24px rgba(255, 122, 0, 0.35);
+            box-shadow: 0 12px 24px rgba(39, 199, 189, 0.35);
         }
 
         &:active {
@@ -1137,7 +1137,7 @@ export default {
     color: var(--gray, #6c757d);
 
     i {
-        color: var(--primary, #ff7a00);
+        color: var(--primary, #12b8a6);
     }
 }
 
@@ -1324,4 +1324,15 @@ export default {
         opacity: 1;
     }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.cart-sidebar { box-shadow:-20px 0 60px rgba(16,33,58,.18); }
+.cart-sidebar, .cart-header, .cart-footer { border-color:#e7edf2; }
+.cart-sidebar button { border-radius:12px; }
 </style>

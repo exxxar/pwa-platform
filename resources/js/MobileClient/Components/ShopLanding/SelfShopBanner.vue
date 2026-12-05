@@ -301,7 +301,7 @@ export default {
             return this.socialLinks.vk || this.socialLinks.inst || this.socialLinks.site || this.socialLinks.email || this.managerInfo.link;
         },
         themeColor() {
-            return this.tenant.theme_color || this.settings.pwa?.theme_color || '#ff8a00';
+            return this.tenant.theme_color || this.settings.pwa?.theme_color || '#0fa99b';
         },
 
         // 🆕 Точная проверка, открыто ли заведение ПРЯМО СЕЙЧАС
@@ -403,8 +403,8 @@ export default {
 
 <style lang="scss" scoped>
 // Переменные с фоллбэками на CSS-переменные компонента
-$primary: var(--theme-color, #ff8a00);
-$primary-light: var(--primary-light, #ffb347);
+$primary: var(--theme-color, #0fa99b);
+$primary-light: var(--primary-light, #72ddd2);
 $dark: var(--dark, #0f0f14);
 $success: #10b981;
 $danger: #ef4444;
@@ -988,4 +988,13 @@ $gray: var(--gray, #6c757d);
     .action-buttons { flex-direction: column; }
     .btn-action { width: 100%; }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.partner-banner.tenant-banner { border-radius:26px; overflow:hidden; box-shadow:0 18px 48px rgba(16,33,58,.10); }
 </style>

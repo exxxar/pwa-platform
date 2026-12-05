@@ -71,7 +71,7 @@ export default {
                     title: '2 пиццы по цене 1',
                     description: 'Закажите любую большую пиццу и получите вторую в подарок!',
                     icon: 'fa-solid fa-pizza-slice',
-                    gradient: 'linear-gradient(135deg, #ff7a00 0%, #ff9500 100%)',
+                    gradient: 'linear-gradient(135deg, #12b8a6 0%, #0d9488 100%)',
                     badge: 'ХИТ',
                     endsAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
                     buttonText: 'Заказать'
@@ -146,10 +146,10 @@ export default {
 .section-header { text-align: center; margin-bottom: 3rem; }
 .section-badge {
     display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(255, 122, 0, 0.1); color: var(--primary);
+    background: rgba(39, 199, 189, 0.1); color: var(--primary);
     padding: 8px 16px; border-radius: 50px; font-weight: 700;
     font-size: 0.9rem; margin-bottom: 1rem;
-    border: 1px solid rgba(255, 122, 0, 0.2);
+    border: 1px solid rgba(39, 199, 189, 0.2);
 }
 .section-title { font-size: 2.5rem; font-weight: 900; margin-bottom: 1rem; color: var(--dark); }
 .section-subtitle { font-size: 1.1rem; color: var(--gray); max-width: 600px; margin: 0 auto; }
@@ -210,4 +210,14 @@ export default {
 
     &:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.shop-promotions { padding:76px 0; }
+.shop-promotions .promo-card { border-radius:24px; overflow:hidden; box-shadow:0 16px 38px rgba(16,33,58,.10); }
 </style>

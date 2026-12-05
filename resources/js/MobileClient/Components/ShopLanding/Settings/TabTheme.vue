@@ -199,4 +199,18 @@ $card-bg: #ffffff;
     color: $text-muted;
     margin-top: 4px;
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.settings-panel { color:#10213a; }
+.settings-panel .panel-header { margin-bottom:26px; }
+.settings-panel .form-group input, .settings-panel .form-group select, .settings-panel .form-group textarea { border:1px solid #dfe8ed; border-radius:12px; padding:11px 14px; background:#fff; }
+.settings-panel .form-group input:focus, .settings-panel .form-group select:focus, .settings-panel .form-group textarea:focus { border-color:#12b8a6; box-shadow:0 0 0 4px rgba(18,184,166,.12); outline:0; }
+.settings-panel button { border-radius:12px; }
+.settings-panel .item-card, .settings-panel .section-row, .settings-panel .social-item { border:1px solid #e6edf1; border-radius:16px; background:#fff; }
 </style>

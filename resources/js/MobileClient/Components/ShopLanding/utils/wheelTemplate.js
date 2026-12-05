@@ -5,7 +5,7 @@
 export const WHEEL_SECTORS_TEMPLATE = [
     {
         label: '5%',
-        color: '#ff7a00',
+        color: '#12b8a6',
         code: 'WHEEL5',
         weight: 22
     },

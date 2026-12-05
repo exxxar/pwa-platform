@@ -148,8 +148,8 @@ export default {
 
 <style lang="scss" scoped>
 // Переменные (с фоллбэками)
-$primary: var(--primary, #ff8a00);
-$primary-light: var(--primary-light, #ffb347);
+$primary: var(--primary, #0fa99b);
+$primary-light: var(--primary-light, #72ddd2);
 $dark: var(--dark, #1f2937);
 $gray: var(--gray, #6b7280);
 $light: var(--light, #f9fafb);
@@ -549,4 +549,15 @@ $success: #10b981;
         font-size: 2.5rem;
     }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.shop-reviews { padding:76px 0; background:linear-gradient(180deg,#f8fbfc 0%,#fff 100%); }
+.shop-reviews .review-card { border:1px solid #e7edf2; border-radius:22px; box-shadow:0 10px 30px rgba(16,33,58,.045); }
+.shop-reviews .section-title { color:#10213a; letter-spacing:-.035em; }
 </style>

@@ -155,7 +155,7 @@ export default {
     justify-content: center;
     font-size: 1.8rem;
     margin: 0 auto 20px;
-    box-shadow: 0 10px 30px rgba(255, 122, 0, 0.2);
+    box-shadow: 0 10px 30px rgba(39, 199, 189, 0.2);
 }
 
 .header-title {
@@ -199,7 +199,7 @@ export default {
         &:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(255, 122, 0, 0.1);
+            box-shadow: 0 0 0 4px rgba(39, 199, 189, 0.1);
         }
     }
 
@@ -295,4 +295,15 @@ export default {
     }
     h4 { font-size: 1.2rem; color: var(--dark); margin-bottom: 8px; }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.shop-partners-section { padding:64px 0; background:#f8fbfc; }
+.shop-partners-section .search-box { border-radius:16px; border:1px solid #e3ebef; }
+.shop-partners-section .partners-grid > * { border-radius:22px; overflow:hidden; }
 </style>

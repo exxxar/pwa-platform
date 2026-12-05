@@ -1,137 +1,118 @@
 @php
-    $tenant = \Illuminate\Support\Facades\Session::get("tenant");
-
-    $seo = $tenant["settings"]["seo"] ?? [];
+    $tenant = \Illuminate\Support\Facades\Session::get('tenant');
+    $tenantData = is_array($tenant) ? $tenant : ($tenant ? $tenant->toArray() : []);
+    $seo = data_get($tenantData, 'settings.seo', []);
+    $tenantName = data_get($tenantData, 'name', config('app.name'));
 @endphp
-
     <!DOCTYPE html>
-<html lang="{{ $seo['meta']['language'] ?? 'ru' }}">
+<html lang="{{ data_get($seo, 'meta.language', 'ru') }}">
 <head>
-
-    {{-- 1. Базовые технические мета-теги --}}
-    <meta charset="{{ $seo['meta']['charset'] ?? 'UTF-8' }}">
-    <meta name="viewport" content="{{ $seo['meta']['viewport'] ?? 'width=device-width, initial-scale=1.0' }}">
-    <meta name="theme-color" content="{{ $seo['images']['theme_color'] ?? '#ffffff' }}">
-
+    <meta charset="{{ data_get($seo, 'meta.charset', 'UTF-8') }}">
+    <meta name="viewport" content="{{ data_get($seo, 'meta.viewport', 'width=device-width, initial-scale=1.0') }}">
+    <meta name="theme-color" content="{{ data_get($seo, 'images.theme_color', '#f6f7f6') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title inertia>{{ $seo['meta']['title']  ?? $tenant->name ?? config('app.name') }}</title>
+    <title inertia>{{ data_get($seo, 'meta.title', $tenantName) }}</title>
 
-    {{-- 3. Основные SEO мета-теги --}}
-    @if(!empty($seo['meta']['description']))
-        <meta name="description" content="{{ $seo['meta']['description'] }}">
+    @if(data_get($seo, 'meta.description'))
+        <meta name="description" content="{{ data_get($seo, 'meta.description') }}">
+    @endif
+    @if(data_get($seo, 'meta.keywords'))
+        <meta name="keywords" content="{{ data_get($seo, 'meta.keywords') }}">
+    @endif
+    <meta name="robots" content="{{ data_get($seo, 'meta.robots', 'index, follow') }}">
+
+    <link rel="canonical" href="{{ data_get($seo, 'meta.canonical', url()->current()) }}">
+    @if(data_get($seo, 'meta.author'))
+        <meta name="author" content="{{ data_get($seo, 'meta.author') }}">
     @endif
 
-    @if(!empty($seo['meta']['keywords']))
-        <meta name="keywords" content="{{ $seo['meta']['keywords'] }}">
+    <link rel="icon" href="{{ data_get($seo, 'images.favicon', '/favicon.ico') }}" type="image/x-icon">
+    @if(data_get($seo, 'images.apple_touch_icon'))
+        <link rel="apple-touch-icon" href="{{ data_get($seo, 'images.apple_touch_icon') }}">
     @endif
 
-    <meta name="robots" content="{{ $seo['meta']['robots'] ?? 'index, follow' }}">
-
-    @if(!empty($seo['meta']['canonical']))
-        <link rel="canonical" href="{{ $seo['meta']['canonical'] }}">
-    @else
-        <link rel="canonical" href="{{ url()->current() }}">
+    @php
+        $ogTitle = data_get($seo, 'og.title', data_get($seo, 'meta.title', $tenantName));
+        $ogDescription = data_get($seo, 'og.description', data_get($seo, 'meta.description'));
+        $ogImage = data_get($seo, 'og.image');
+    @endphp
+    <meta property="og:title" content="{{ $ogTitle }}">
+    @if($ogDescription)
+        <meta property="og:description" content="{{ $ogDescription }}">
     @endif
-
-    @if(!empty($seo['meta']['author']))
-        <meta name="author" content="{{ $seo['meta']['author'] }}">
+    <meta property="og:type" content="{{ data_get($seo, 'og.type', 'website') }}">
+    <meta property="og:url" content="{{ data_get($seo, 'og.url', url()->current()) }}">
+    <meta property="og:locale" content="{{ data_get($seo, 'og.locale', 'ru_RU') }}">
+    @if(data_get($seo, 'og.site_name'))
+        <meta property="og:site_name" content="{{ data_get($seo, 'og.site_name') }}">
     @endif
-
-    {{-- 4. Иконки (Favicons) --}}
-    <link rel="icon" href="{{ $seo['images']['favicon'] ?? '/favicon.ico' }}" type="image/x-icon">
-    @if(!empty($seo['images']['apple_touch_icon']))
-        <link rel="apple-touch-icon" href="{{ $seo['images']['apple_touch_icon'] }}">
-    @endif
-
-    {{-- 5. Open Graph (Facebook, ВКонтакте, Telegram, WhatsApp) --}}
-    @if(!empty($seo['og']['title']) || !empty($seo['meta']['title']))
-        <meta property="og:title" content="{{ $seo['og']['title'] ?? $seo['meta']['title'] }}">
-    @endif
-
-    @if(!empty($seo['og']['description']) || !empty($seo['meta']['description']))
-        <meta property="og:description" content="{{ $seo['og']['description'] ?? $seo['meta']['description'] }}">
-    @endif
-
-    <meta property="og:type" content="{{ $seo['og']['type'] ?? 'website' }}">
-    <meta property="og:url" content="{{ $seo['og']['url'] ?? url()->current() }}">
-    <meta property="og:locale" content="{{ $seo['og']['locale'] ?? 'ru_RU' }}">
-
-    @if(!empty($seo['og']['site_name']))
-        <meta property="og:site_name" content="{{ $seo['og']['site_name'] }}">
-    @endif
-
-    @if(!empty($seo['og']['image']))
-        <meta property="og:image" content="{{ $seo['og']['image'] }}">
-        @if(!empty($seo['og']['image_width']))
-            <meta property="og:image:width" content="{{ $seo['og']['image_width'] }}">
+    @if($ogImage)
+        <meta property="og:image" content="{{ $ogImage }}">
+        @if(data_get($seo, 'og.image_width'))
+            <meta property="og:image:width" content="{{ data_get($seo, 'og.image_width') }}">
         @endif
-        @if(!empty($seo['og']['image_height']))
-            <meta property="og:image:height" content="{{ $seo['og']['image_height'] }}">
+        @if(data_get($seo, 'og.image_height'))
+            <meta property="og:image:height" content="{{ data_get($seo, 'og.image_height') }}">
         @endif
     @endif
 
-    {{-- 6. Twitter Cards --}}
-    @if(!empty($seo['twitter']['card']))
-        <meta name="twitter:card" content="{{ $seo['twitter']['card'] }}">
+    @if(data_get($seo, 'twitter.card'))
+        <meta name="twitter:card" content="{{ data_get($seo, 'twitter.card') }}">
     @endif
-    @if(!empty($seo['twitter']['title']))
-        <meta name="twitter:title" content="{{ $seo['twitter']['title'] }}">
+    @if(data_get($seo, 'twitter.title'))
+        <meta name="twitter:title" content="{{ data_get($seo, 'twitter.title') }}">
     @endif
-    @if(!empty($seo['twitter']['description']))
-        <meta name="twitter:description" content="{{ $seo['twitter']['description'] }}">
+    @if(data_get($seo, 'twitter.description'))
+        <meta name="twitter:description" content="{{ data_get($seo, 'twitter.description') }}">
     @endif
-    @if(!empty($seo['twitter']['image']))
-        <meta name="twitter:image" content="{{ $seo['twitter']['image'] }}">
+    @if(data_get($seo, 'twitter.image'))
+        <meta name="twitter:image" content="{{ data_get($seo, 'twitter.image') }}">
     @endif
-    @if(!empty($seo['twitter']['site']))
-        <meta name="twitter:site" content="{{ $seo['twitter']['site'] }}">
+    @if(data_get($seo, 'twitter.site'))
+        <meta name="twitter:site" content="{{ data_get($seo, 'twitter.site') }}">
     @endif
 
-    {{-- 7. Hreflang (Мультиязычность, если используется) --}}
-    @if(!empty($seo['advanced']['hreflang']) && is_array($seo['advanced']['hreflang']))
-        @foreach($seo['advanced']['hreflang'] as $lang => $url)
-            <link rel="alternate" hreflang="{{ $lang }}" href="{{ $url }}">
+    @if(is_array(data_get($seo, 'advanced.hreflang')))
+        @foreach(data_get($seo, 'advanced.hreflang') as $lang => $alternateUrl)
+            <link rel="alternate" hreflang="{{ $lang }}" href="{{ $alternateUrl }}">
         @endforeach
     @endif
-
-    {{-- 8. Дополнительные запреты (из advanced настроек) --}}
-    @if(!empty($seo['advanced']['noarchive']))
+    @if(data_get($seo, 'advanced.noarchive'))
         <meta name="robots" content="noarchive">
     @endif
-    @if(!empty($seo['advanced']['notranslate']))
+    @if(data_get($seo, 'advanced.notranslate'))
         <meta name="google" content="notranslate">
     @endif
 
-    {{-- 9. JSON-LD Микроразметка Schema.org --}}
-    @if(!empty($seo['schema']))
-        <script type="application/ld+json">
-            {!! json_encode($seo['schema'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
-        </script>
+    @if(data_get($seo, 'schema'))
+        <script type="application/ld+json">{!! json_encode(data_get($seo, 'schema'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}</script>
     @endif
-
 
     <link rel="manifest" href="/manifest.json">
 
-    <script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-        window.Tenant = @json($tenant);
-        @if (auth('tenant')->user())
-            window.TenantUser = @json(auth('tenant')->user()?->load(['roles.permissions']));
+    <script>
+        window.Tenant = @json($tenantData);
+        @if(auth('tenant')->user())
+            window.TenantUser = @json(auth('tenant')->user()->load(['roles.permissions']));
         @else
-            window.TenantUser = null
+            window.TenantUser = null;
         @endif
     </script>
-    <!-- Scripts -->
-    @routes
 
-    @vite(['resources/js/MobileClient/app.js','resources/css/MobileClient/app.css',
-    "resources/js/MobileClient/Pages/{$page['component']}.vue"])
+    @routes
+    @vite([
+    'resources/js/MobileClient/app.js',
+    'resources/css/MobileClient/app.css',
+    "resources/js/MobileClient/Pages/{$page['component']}.vue"
+    ])
     @inertiaHead
 </head>
-
-<body class="font-sans antialiased">
+<body class="forma-public-root">
 @inertia
-
 </body>
 </html>

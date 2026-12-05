@@ -6,7 +6,7 @@
         </div>
 
         <div class="sections-list">
-            <div v-for="(isEnabled, key) in sections" :key="key" class="section-row">
+            <div v-for="(isEnabled, key) in visibleSections" :key="key" class="section-row">
                 <div class="section-info">
                     <div class="section-icon" :style="{ background: getIconColor(key) }">
                         <i :class="getIcon(key)"></i>
@@ -32,6 +32,12 @@ export default {
     props: {
         sections: { type: Object, required: true }
     },
+    computed: {
+        visibleSections() {
+            const removed = ['loyalty', 'wheel', 'reviews'];
+            return Object.fromEntries(Object.entries(this.sections || {}).filter(([key]) => !removed.includes(key)));
+        }
+    },
     methods: {
         getIcon(key) {
             const icons = {
@@ -40,9 +46,6 @@ export default {
                 promotions: 'fa-solid fa-percent',
                 delivery: 'fa-solid fa-truck-fast',
                 pwaBanner: 'fa-solid fa-mobile-screen',
-                loyalty: 'fa-solid fa-gem',
-                wheel: 'fa-solid fa-dharmachakra',
-                reviews: 'fa-solid fa-star',
                 faq: 'fa-solid fa-circle-question',
                 reservation: 'fa-solid fa-calendar-check',
                 cta: 'fa-solid fa-bullhorn',
@@ -57,9 +60,6 @@ export default {
                 promotions: 'Акции и спецпредложения',
                 delivery: 'Информация о доставке',
                 pwaBanner: 'Баннер установки PWA',
-                loyalty: 'Программа лояльности',
-                wheel: 'Колесо фортуны',
-                reviews: 'Отзывы клиентов',
                 faq: 'Часто задаваемые вопросы (FAQ)',
                 reservation: 'Бронирование столиков',
                 cta: 'Призыв к действию (CTA)',
@@ -74,9 +74,6 @@ export default {
                 promotions: 'Блок с текущими акциями заведения',
                 delivery: 'Условия, зоны и стоимость доставки',
                 pwaBanner: 'Предложение установить приложение',
-                loyalty: 'Отображение баллов и статуса клиента',
-                wheel: 'Интерактивная игра с призами',
-                reviews: 'Слайдер или сетка с отзывами гостей',
                 faq: 'Раскрывающийся список вопросов и ответов',
                 reservation: 'Форма или виджет бронирования',
                 cta: 'Финальный призыв связаться с вами',
@@ -92,9 +89,6 @@ export default {
                 promotions: 'rgba(245, 158, 11, 0.1)',
                 delivery: 'rgba(99, 102, 241, 0.1)',
                 pwaBanner: 'rgba(236, 72, 153, 0.1)',
-                loyalty: 'rgba(139, 92, 246, 0.1)',
-                wheel: 'rgba(239, 68, 68, 0.1)',
-                reviews: 'rgba(234, 179, 8, 0.1)',
                 faq: 'rgba(20, 184, 166, 0.1)',
                 reservation: 'rgba(59, 130, 246, 0.1)',
                 cta: 'rgba(249, 115, 22, 0.1)',
@@ -239,4 +233,18 @@ $card-bg: #ffffff;
         }
     }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.settings-panel { color:#10213a; }
+.settings-panel .panel-header { margin-bottom:26px; }
+.settings-panel .form-group input, .settings-panel .form-group select, .settings-panel .form-group textarea { border:1px solid #dfe8ed; border-radius:12px; padding:11px 14px; background:#fff; }
+.settings-panel .form-group input:focus, .settings-panel .form-group select:focus, .settings-panel .form-group textarea:focus { border-color:#12b8a6; box-shadow:0 0 0 4px rgba(18,184,166,.12); outline:0; }
+.settings-panel button { border-radius:12px; }
+.settings-panel .item-card, .settings-panel .section-row, .settings-panel .social-item { border:1px solid #e6edf1; border-radius:16px; background:#fff; }
 </style>

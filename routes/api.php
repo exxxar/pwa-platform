@@ -19,6 +19,8 @@ use App\Http\Controllers\Api\DesktopDeliverymanController;
 |
 */
 
+include_once 'fastoran_mini.php';
+
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });

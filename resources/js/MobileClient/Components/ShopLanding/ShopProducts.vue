@@ -284,8 +284,8 @@ export default {
 
         &:focus {
             outline: none;
-            border-color: var(--primary, #ff7a00);
-            box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.15);
+            border-color: var(--primary, #12b8a6);
+            box-shadow: 0 0 0 3px rgba(39, 199, 189, 0.15);
         }
     }
 }
@@ -310,7 +310,7 @@ export default {
     gap: 12px;
 
     i {
-        color: var(--primary, #ff7a00);
+        color: var(--primary, #12b8a6);
         font-size: 1.5rem;
     }
 }
@@ -322,8 +322,8 @@ export default {
 
 .load-more-btn {
     background: transparent;
-    border: 2px solid var(--primary, #ff7a00);
-    color: var(--primary, #ff7a00);
+    border: 2px solid var(--primary, #12b8a6);
+    color: var(--primary, #12b8a6);
     padding: 12px 32px;
     border-radius: 50px;
     font-weight: 600;
@@ -332,7 +332,7 @@ export default {
     transition: all 0.3s ease;
 
     &:hover:not(:disabled) {
-        background: var(--primary, #ff7a00);
+        background: var(--primary, #12b8a6);
         color: white;
     }
 
@@ -398,7 +398,7 @@ export default {
     position: absolute;
     top: 12px;
     right: 12px;
-    background: linear-gradient(135deg, var(--primary, #ff7a00) 0%, var(--primary-light, #ff9e42) 100%);
+    background: linear-gradient(135deg, var(--primary, #12b8a6) 0%, var(--primary-light, #72ddd2) 100%);
     color: white;
     padding: 0.4rem 1rem;
     border-radius: 20px;
@@ -423,7 +423,7 @@ export default {
     line-height: 1.3;
 
     &:hover {
-        color: var(--primary, #ff7a00);
+        color: var(--primary, #12b8a6);
     }
 }
 
@@ -438,7 +438,7 @@ export default {
 .current-price {
     font-size: 1.5rem;
     font-weight: 900;
-    color: var(--primary, #ff7a00);
+    color: var(--primary, #12b8a6);
 }
 
 .old-price {
@@ -450,7 +450,7 @@ export default {
 .add-btn-card {
     width: 100%;
     padding: 12px;
-    background: var(--primary, #ff7a00);
+    background: var(--primary, #12b8a6);
     color: white;
     border: none;
     border-radius: 12px;
@@ -463,7 +463,7 @@ export default {
     transition: all 0.2s ease;
 
     &:hover {
-        background: var(--primary-dark, #e66e00);
+        background: var(--primary-dark, #0e9f93);
         transform: translateY(-2px);
     }
 
@@ -560,7 +560,7 @@ export default {
 }
 
 .category-title i {
-    color: var(--primary, #ff7a00);
+    color: var(--primary, #12b8a6);
     font-size: 1.5rem;
 }
 
@@ -631,7 +631,7 @@ export default {
     position: absolute;
     top: 12px;
     right: 12px;
-    background: linear-gradient(135deg, var(--primary, #ff7a00) 0%, var(--primary-light, #ff9e42) 100%);
+    background: linear-gradient(135deg, var(--primary, #12b8a6) 0%, var(--primary-light, #72ddd2) 100%);
     color: white;
     padding: 0.4rem 1rem;
     border-radius: 20px;
@@ -657,7 +657,7 @@ export default {
 }
 
 .product-name:hover {
-    color: var(--primary, #ff7a00);
+    color: var(--primary, #12b8a6);
 }
 
 .product-price {
@@ -671,7 +671,7 @@ export default {
 .current-price {
     font-size: 1.5rem;
     font-weight: 900;
-    color: var(--primary, #ff7a00);
+    color: var(--primary, #12b8a6);
 }
 
 .old-price {
@@ -683,7 +683,7 @@ export default {
 .add-btn-card {
     width: 100%;
     padding: 12px;
-    background: var(--primary, #ff7a00);
+    background: var(--primary, #12b8a6);
     color: white;
     border: none;
     border-radius: 12px;
@@ -697,7 +697,7 @@ export default {
 }
 
 .add-btn-card:hover:not(:disabled) {
-    background: var(--primary-dark, #e66e00);
+    background: var(--primary-dark, #0e9f93);
     transform: translateY(-2px);
 }
 
@@ -787,7 +787,7 @@ export default {
 
         i {
             font-size: 3.5rem;
-            color: var(--primary, #ff7a00);
+            color: var(--primary, #12b8a6);
             animation: bounce 2s infinite ease-in-out;
         }
 
@@ -796,7 +796,7 @@ export default {
             position: absolute;
             width: 8px;
             height: 8px;
-            background: var(--primary, #ff7a00);
+            background: var(--primary, #12b8a6);
             border-radius: 50%;
             opacity: 0;
         }
@@ -839,7 +839,7 @@ export default {
         align-items: center;
         gap: 10px;
         padding: 14px 28px;
-        background: var(--primary, #ff7a00);
+        background: var(--primary, #12b8a6);
         color: white;
         border: none;
         border-radius: 50px;
@@ -847,12 +847,12 @@ export default {
         font-weight: 700;
         cursor: pointer;
         transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(255, 122, 0, 0.3);
+        box-shadow: 0 4px 15px rgba(39, 199, 189, 0.3);
 
         &:hover {
             transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(255, 122, 0, 0.4);
-            background: var(--primary-dark, #e66e00);
+            box-shadow: 0 8px 25px rgba(39, 199, 189, 0.4);
+            background: var(--primary-dark, #0e9f93);
         }
 
         &:active {
@@ -894,4 +894,17 @@ export default {
 }
 
 
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.shop-products { padding-top:46px; padding-bottom:64px; }
+.shop-products .product-card { border:1px solid #e8eef2; border-radius:22px; overflow:hidden; box-shadow:0 8px 28px rgba(16,33,58,.045); transition:transform .25s ease, box-shadow .25s ease; }
+.shop-products .product-card:hover { transform:translateY(-5px); box-shadow:0 18px 42px rgba(16,33,58,.10); }
+.shop-products .search-bar { border:1px solid #e4ebf0; border-radius:16px; }
+.shop-products button { transition:all .2s ease; }
 </style>

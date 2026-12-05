@@ -44,6 +44,16 @@
                         <label>Пожелания</label>
                         <textarea v-model="form.comment" rows="2" placeholder="Например: столик у окна, детский стульчик"></textarea>
                     </div>
+                    <div class="personal-consent-group">
+                        <label class="personal-consent-item">
+                            <input v-model="form.personal_data_consent" type="checkbox" required>
+                            <span>Я даю согласие {{ consentOperator }} на обработку моих персональных данных (ФИО, телефон, e-mail и иных сведений, которые я указываю) для обработки заявки, предоставления услуги и связи со мной. <a href="/personal-data-consent" target="_blank" rel="noopener noreferrer">Полный текст согласия</a>.</span>
+                        </label>
+                        <label class="personal-consent-item">
+                            <input v-model="form.third_party_data_consent" type="checkbox" required>
+                            <span>Я даю согласие на передачу моих персональных данных партнёрам, подрядчикам и сервисам связи, привлекаемым для организации и оказания услуги, в необходимом для этого объёме. <a href="/personal-data-consent#third-parties" target="_blank" rel="noopener noreferrer">Подробнее о передаче данных</a>.</span>
+                        </label>
+                    </div>
                     <button type="submit" class="submit-btn" :disabled="isSubmitting">
                         <span v-if="isSubmitting" class="spinner"></span>
                         <span v-else>Забронировать столик</span>
@@ -61,6 +71,12 @@ export default {
         address: { type: String, default: 'г. Москва, ул. Примерная, 1' },
         phone: { type: String, default: '+7 (999) 123-45-67' }
     },
+    computed: {
+        consentOperator() {
+            const tenant = window.Tenant || {};
+            return tenant.legal_name || tenant.company_name || tenant.name || 'организации';
+        },
+    },
     data() {
         return {
             isSubmitting: false,
@@ -70,7 +86,9 @@ export default {
                 date: new Date().toISOString().split('T')[0],
                 time: '19:00',
                 guests: 2,
-                comment: ''
+                comment: '',
+                personal_data_consent: false,
+                third_party_data_consent: false
             }
         };
     },
@@ -94,7 +112,7 @@ export default {
                 type: 'success'
             });
 
-            this.form = { name: '', phone: '', date: new Date().toISOString().split('T')[0], time: '19:00', guests: 2, comment: '' };
+            this.form = { name: '', phone: '', date: new Date().toISOString().split('T')[0], time: '19:00', guests: 2, comment: '', personal_data_consent: false, third_party_data_consent: false };
             this.isSubmitting = false;
         }
     }
@@ -135,4 +153,23 @@ export default {
 
 .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.shop-reservation { padding:76px 0; }
+.shop-reservation .reservation-wrapper { border-radius:28px; overflow:hidden; box-shadow:0 20px 55px rgba(16,33,58,.10); }
+.shop-reservation input, .shop-reservation select, .shop-reservation textarea { border-radius:12px; border:1px solid #dfe8ed; }
+.shop-reservation input:focus, .shop-reservation select:focus, .shop-reservation textarea:focus { border-color:#12b8a6; box-shadow:0 0 0 4px rgba(18,184,166,.12); outline:0; }
+</style>
+
+<style lang="scss">
+.personal-consent-group { display:flex; flex-direction:column; gap:12px; margin:18px 0; padding:14px; border:1px solid #dfe8ed; border-radius:14px; background:#f7fafc; }
+.personal-consent-item { display:flex; align-items:flex-start; gap:10px; color:#26364b; font-size:12px; line-height:1.55; cursor:pointer; }
+.personal-consent-item input { flex:0 0 17px; width:17px; height:17px; margin-top:2px; accent-color:#12b8a6; }
+.personal-consent-item a { color:#087f78; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
 </style>

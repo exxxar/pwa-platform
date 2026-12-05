@@ -186,8 +186,8 @@ export default {
 
 <style lang="scss" scoped>
 // Переменные (используем те, что есть в проекте, или фоллбэки)
-$primary: var(--primary, #ff8a00);
-$primary-light: var(--primary-light, #ffb347);
+$primary: var(--primary, #0fa99b);
+$primary-light: var(--primary-light, #72ddd2);
 $dark: var(--dark, #1f2937);
 $success: #10b981;
 $danger: #ef4444;
@@ -511,4 +511,16 @@ $gray: var(--gray, #6b7280);
         padding: 6px 10px;
     }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.shop-navbar { border-bottom:1px solid rgba(16,33,58,.07); backdrop-filter:blur(18px); }
+.shop-navbar.scrolled { box-shadow:0 12px 35px rgba(16,33,58,.08); }
+.shop-navbar .nav-btn { border-radius:12px; transition:all .22s ease; }
+.shop-navbar .nav-btn:hover { transform:translateY(-2px); }
 </style>

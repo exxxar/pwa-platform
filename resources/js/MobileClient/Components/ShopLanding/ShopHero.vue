@@ -147,7 +147,7 @@ export default {
     &.blob-1 {
         width: 500px;
         height: 500px;
-        background: radial-gradient(circle, #ff7a00 0%, transparent 70%);
+        background: radial-gradient(circle, #12b8a6 0%, transparent 70%);
         top: -10%;
         left: -10%;
         animation: blob1 25s ease-in-out infinite;
@@ -231,7 +231,7 @@ export default {
     background: linear-gradient(
             180deg,
             transparent 0%,
-            rgba(255, 122, 0, 0.08) 30%,
+            rgba(39, 199, 189, 0.08) 30%,
             rgba(139, 92, 246, 0.06) 60%,
             transparent 100%
     );
@@ -406,4 +406,17 @@ export default {
         opacity: 0.3;
     }
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.shop-hero { position:relative; overflow:hidden; }
+.shop-hero .hero-content { max-width:860px; }
+.shop-hero .hero-badge { border:1px solid rgba(255,255,255,.24); backdrop-filter:blur(14px); }
+.shop-hero .hero-title { letter-spacing:-.045em; text-wrap:balance; }
+.shop-hero .hero-cta, .shop-hero .btn-primary { border-radius:14px; box-shadow:0 12px 28px rgba(18,184,166,.24); }
 </style>

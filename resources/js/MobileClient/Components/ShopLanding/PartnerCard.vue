@@ -79,7 +79,7 @@ export default {
     &:hover {
         transform: translateY(-6px);
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
-        border-color: rgba(255, 122, 0, 0.2);
+        border-color: rgba(39, 199, 189, 0.2);
 
         .card-overlay {
             opacity: 1;
@@ -92,7 +92,7 @@ export default {
 
     &.is-self {
         border: 2px solid var(--primary);
-        box-shadow: 0 10px 30px rgba(255, 122, 0, 0.15);
+        box-shadow: 0 10px 30px rgba(39, 199, 189, 0.15);
     }
 }
 
@@ -110,7 +110,7 @@ export default {
     display: flex;
     align-items: center;
     gap: 6px;
-    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
+    box-shadow: 0 4px 12px rgba(39, 199, 189, 0.3);
 }
 
 .card-image {
@@ -209,4 +209,13 @@ export default {
     overflow: hidden;
     margin-top: auto; /* Прижимает к низу, если карточки разной высоты */
 }
+
+/* Forma Premium visual system */
+:root { --forma-ink:#10213a; --forma-muted:#718096; --forma-accent:#12b8a6; --forma-accent-dark:#0d9488; --forma-line:#e7edf2; --forma-surface:#ffffff; }
+
+/* shared component-level finishing */
+button { -webkit-tap-highlight-color:transparent; }
+input, select, textarea { transition:border-color .2s ease, box-shadow .2s ease; }
+
+.partner-card { border-radius:22px; overflow:hidden; box-shadow:0 10px 30px rgba(16,33,58,.07); }
 </style>
