@@ -171,23 +171,54 @@ export const useTaplinkStore = defineStore('taplink', {
             this.lastError = null;
 
             try {
-                const response = await axios.get(`${BASE}/taplink/config`);
+                const response = await axios.get('/tap-links/config');
 
-                const data = response.data || {};
+                const data = response.data?.config ?? {};
 
-                this.config = mergeConfig(data.config || {});
+                this.config = {
+                    ...this.emptyConfig(),
+                    ...data,
+
+                    profile: {
+                        ...this.emptyConfig().profile,
+                        ...(data.profile || {})
+                    },
+
+                    style: {
+                        ...this.emptyConfig().style,
+                        ...(data.style || {})
+                    },
+
+                    contacts: {
+                        ...this.emptyConfig().contacts,
+                        ...(data.contacts || {})
+                    },
+
+                    buttons: Array.isArray(data.buttons)
+                        ? data.buttons
+                        : [],
+
+                    blocks: Array.isArray(data.blocks)
+                        ? data.blocks
+                        : [],
+
+                    published: data.published ?? true,
+
+                    quickButtonMode: data.quickButtonMode ?? 'combined'
+                };
+
                 this.isHydrated = true;
-                this.lastSyncAt = new Date();
 
-                return this.config;
+                return true;
             } catch (error) {
                 this.lastError =
                     error.response?.data?.message ||
-                    'Не удалось загрузить настройки TapLink';
+                    error.message ||
+                    'Ошибка загрузки конфигурации';
 
-                console.error('[TapLink] Ошибка загрузки:', error);
+                console.error('TapLink load error:', error);
 
-                throw error;
+                return false;
             } finally {
                 this.isLoading = false;
             }

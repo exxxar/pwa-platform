@@ -14,9 +14,18 @@ class TenantTapLinkController extends Controller
     /**
      * Помощник для получения текущего тенанта
      */
+    /**
+     * Получение текущего тенанта.
+     */
     private function getCurrentTenant()
     {
-        return Auth::guard('tenant')->user()->tenant;
+        $user = Auth::guard('tenant')->user();
+
+        $tenant = $user?->tenant;
+
+        abort_unless($tenant, 404, 'Тенант не определён');
+
+        return $tenant;
     }
 
     /**
@@ -40,94 +49,85 @@ class TenantTapLinkController extends Controller
         ]);
     }
 
+    /**
+     * Получение конфигурации TapLink.
+     */
     public function getConfig()
     {
         $tenant = $this->getCurrentTenant();
 
-        $settings = $tenant->settings ?? [];
-
-        if (is_string($settings)) {
-            $settings = json_decode($settings, true) ?? [];
-        }
-
-        return response()->json([
-            'config' => data_get($settings, 'taplink', []),
-        ]);
-    }
-
-
-    public function saveConfig(Request $request)
-    {
-        $tenant = $this->getCurrentTenant();
-
-        // Получаем весь JSON-запрос
-        $payload = $request->json()->all();
-
-        if (empty($payload)) {
-            $payload = $request->except('_token');
-        }
-
-        // Поддержка двух форматов:
-        // 1. { profile: ..., buttons: ..., config: ... }
-        // 2. { config: { profile: ..., buttons: ..., style: ... } }
-
-        if (
-            !array_key_exists('profile', $payload) &&
-            isset($payload['config']) &&
-            is_array($payload['config'])
-        ) {
-            $config = $payload['config'];
-        } else {
-            $config = $payload;
-        }
-
-        if (empty($config) || !is_array($config)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Конфигурация TapLink не передана',
-            ], 422);
-        }
-
-        // Получаем существующие настройки
         $meta = $tenant->meta ?? [];
 
         if (is_string($meta)) {
             $meta = json_decode($meta, true) ?? [];
         }
 
-        if (!is_array($meta)) {
-            $meta = [];
+        $config = is_array($meta)
+            ? ($meta['taplink'] ?? [])
+            : [];
+
+        if (!is_array($config)) {
+            $config = [];
         }
 
-        // Сохраняем всю конфигурацию TapLink
-        $meta['taplink'] = $config;
-
-        $tenant->meta = $meta;
-        $tenant->save();
+        // Удаляем устаревший вложенный дубликат.
+        if (
+            isset($config['config']) &&
+            is_array($config['config']) &&
+            (
+                isset($config['profile']) ||
+                isset($config['style']) ||
+                isset($config['blocks']) ||
+                isset($config['buttons'])
+            )
+        ) {
+            unset($config['config']);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Настройки TapLink успешно сохранены',
             'config' => $config,
         ]);
     }
 
 
-    public function updateConfig(Request $request)
+    /**
+     * Общая логика сохранения конфигурации TapLink.
+     */
+    private function persistTaplinkConfig(Request $request)
     {
-        $tenant = $this->editorTenant();
+        $tenant = $this->getCurrentTenant();
 
         $payload = $request->all();
 
-        // Поддержка запроса с обёрткой { config: {...} }
+        unset($payload['_token']);
+
+        // Поддерживаем два формата:
+        // 1. { profile: ..., style: ..., blocks: ... }
+        // 2. { config: { profile: ..., style: ..., blocks: ... } }
+
         if (
             !array_key_exists('profile', $payload) &&
             isset($payload['config']) &&
             is_array($payload['config'])
         ) {
             $payload = $payload['config'];
+        } elseif (
+            isset($payload['profile']) &&
+            isset($payload['config']) &&
+            is_array($payload['config'])
+        ) {
+            // Удаляем устаревший вложенный дубликат config.
+            unset($payload['config']);
         }
 
+        if (empty($payload)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Конфигурация TapLink не передана',
+            ], 422);
+        }
+
+        // Проверяем структуру конфигурации.
         $validated = \Illuminate\Support\Facades\Validator::make(
             $payload,
             [
@@ -142,7 +142,6 @@ class TenantTapLinkController extends Controller
 
                 'contacts' => 'sometimes|array',
                 'style' => 'sometimes|array',
-                'config' => 'sometimes|array',
 
                 'quickButtonMode' => 'sometimes|in:combined,template',
                 'published' => 'sometimes|boolean',
@@ -150,44 +149,64 @@ class TenantTapLinkController extends Controller
             ]
         )->validate();
 
+        // Получаем существующие meta.
         $meta = $tenant->meta ?? [];
+
+        if (is_string($meta)) {
+            $meta = json_decode($meta, true) ?? [];
+        }
 
         if (!is_array($meta)) {
             $meta = [];
         }
 
-        $current = data_get($meta, 'taplink', []);
+        // Получаем предыдущую конфигурацию TapLink.
+        $current = $meta['taplink'] ?? [];
 
-        $base = array_replace_recursive(
-            $this->defaultConfig($tenant),
-            is_array($current) ? $current : []
-        );
+        if (!is_array($current)) {
+            $current = [];
+        }
 
-        $next = array_replace($base, $validated);
+        // Убираем старый вложенный дубликат из ранее сохранённых данных.
+        if (
+            isset($current['config']) &&
+            is_array($current['config']) &&
+            (
+                isset($current['profile']) ||
+                isset($current['style']) ||
+                isset($current['blocks']) ||
+                isset($current['buttons'])
+            )
+        ) {
+            unset($current['config']);
+        }
 
-        // Объектные разделы объединяем с существующими.
+        // Обновляем основные поля.
+        $next = array_replace($current, $validated);
+
+        // Объектные разделы объединяем, чтобы частичное обновление
+        // не стирало остальные параметры.
         foreach (['profile', 'contacts', 'style'] as $section) {
-            if (isset($validated[$section])) {
+            if (
+                isset($validated[$section]) &&
+                is_array($validated[$section])
+            ) {
                 $next[$section] = array_replace(
-                    $base[$section] ?? [],
+                    $current[$section] ?? [],
                     $validated[$section]
                 );
             }
         }
 
-        // Вложенный config сохраняем как самостоятельный объект.
-        if (array_key_exists('config', $validated)) {
-            $next['config'] = $validated['config'];
-        }
-
-        // Массивы заменяем полностью, чтобы удалённые элементы
-        // не возвращались из старой конфигурации.
+        // Массивы кнопок и блоков заменяем полностью.
+        // Это важно: удалённые пользователем элементы не должны возвращаться.
         foreach (['buttons', 'blocks'] as $section) {
             if (array_key_exists($section, $validated)) {
                 $next[$section] = $validated[$section];
             }
         }
 
+        // Сохраняем только TapLink, не затрагивая seo и другие meta.
         $meta['taplink'] = $next;
 
         $tenant->meta = $meta;
@@ -196,8 +215,29 @@ class TenantTapLinkController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Настройки TapLink успешно сохранены',
+
+            // Оба ключа оставлены для совместимости со старым Vue Store.
+            'config' => $next,
             'taplink' => $next,
         ]);
+    }
+
+    /**
+     * Первоначальное сохранение конфигурации.
+     * POST /taplink/config
+     */
+    public function saveConfig(Request $request)
+    {
+        return $this->persistTaplinkConfig($request);
+    }
+
+    /**
+     * Обновление конфигурации.
+     * PUT /taplink/config
+     */
+    public function updateConfig(Request $request)
+    {
+        return $this->persistTaplinkConfig($request);
     }
 
 
