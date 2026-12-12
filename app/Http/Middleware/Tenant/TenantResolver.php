@@ -3,98 +3,207 @@
 namespace App\Http\Middleware\Tenant;
 
 use App\Models\Tenant\Tenant;
+use App\Models\Tenant\TenantDomain;
 use Closure;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Http\Request;
 
 class TenantResolver
 {
-    public function handle($request, Closure $next)
-    {
-        $host = $request->getHost();
-        $systemDomains = config('tenant_domains.system_domains', []);
+    private array $pathTenantHosts = [
+        'mypwa.ru',
+        '127.0.0.1',
+        'localhost',
+        'pwa-platform.test',
+    ];
 
-        // ---------------------------------------------------------
-        // 0. ПРОВЕРКА СЛУЖЕБНЫХ ДОМЕНОВ
-        // Пропускаем запросы на системные домены без поиска тенанта.
-        // В режиме отладки (APP_DEBUG) проверка игнорируется, чтобы
-        // можно было полноценно тестировать тенантов локально.
-        // ---------------------------------------------------------
-        if (in_array($host, $systemDomains) && !(env("APP_DEBUG") ?? false)) {
+    public function handle(Request $request, Closure $next)
+    {
+        app()->forgetInstance('tenant');
+        $request->attributes->remove('tenant');
+
+        $host = $this->normalizeHost($request->getHost());
+
+        $systemDomains = array_map(
+            fn ($domain) => $this->normalizeHost($domain),
+            config('tenant_domains.system_domains', [])
+        );
+
+        $isDebug = (bool) config('app.debug');
+
+        $isPathTenantRequest = in_array($host, $this->pathTenantHosts, true)
+            && $request->segment(1) === 't'
+            && filled($request->segment(2));
+
+        /*
+         * 1. Сначала проверяем tenant_domains.
+         *
+         * Если запись существует, она имеет приоритет над конфигом.
+         * Неактивный домен не должен повторно включаться через config.
+         */
+        $domainRecord = TenantDomain::query()
+            ->where('domain', $host)
+            ->with('tenant')
+            ->first();
+
+        if ($domainRecord) {
+            abort_unless(
+                $domainRecord->is_active && $domainRecord->tenant,
+                404,
+                'Tenant domain is inactive or tenant not found'
+            );
+
+            return $this->setTenant(
+                $request,
+                $domainRecord->tenant,
+                $next
+            );
+        }
+
+        /*
+         * 2. Если в БД домен не найден, проверяем старый config.
+         */
+        $configuredTenant = $this->resolveConfiguredDomain($host);
+
+        if ($configuredTenant) {
+            return $this->setTenant(
+                $request,
+                $configuredTenant,
+                $next
+            );
+        }
+
+        /*
+         * 3. Системные домены пропускаем,
+         * если это не запрос вида /t/{slug}.
+         */
+        if (
+            in_array($host, $systemDomains, true)
+            && !$isPathTenantRequest
+            && !$isDebug
+        ) {
             return $next($request);
         }
 
-        if (env("APP_DEBUG") ?? false) {
-            $tenantName = env("TEST_PWA_NAME") ?? 'test';
-            if ($request->route()) {
-                $request->route()->setParameter('tenant', $tenantName);
-            }
-            $tenant = Tenant::where('slug', $tenantName)->first();
+        /*
+         * 4. Локальная отладка.
+         * Для системных path-based адресов оставляем обычную
+         * обработку /t/{slug}.
+         */
+        if ($isDebug && !$isPathTenantRequest) {
+            $tenantSlug = config('tenant_domains.test_pwa_name')
+                ?: env('TEST_PWA_NAME', 'test');
+
+            $tenant = Tenant::where('slug', $tenantSlug)->first();
         } else {
-            $tenant = $this->resolveTenant($request);
+            $tenant = $this->resolveTenant($request, $host);
         }
 
-        if (!$tenant) {
-            abort(404, 'Tenant not found');
+        abort_unless($tenant, 404, 'Tenant not found');
+
+        return $this->setTenant($request, $tenant, $next);
+    }
+
+    /**
+     * Поиск тенанта по старому config/tenant_domains.php.
+     */
+    private function resolveConfiguredDomain(string $host): ?Tenant
+    {
+        $mapping = config('tenant_domains.domain_mapping', []);
+
+        foreach ($mapping as $domain => $slug) {
+            if ($this->normalizeHost($domain) !== $host) {
+                continue;
+            }
+
+            return Tenant::where('slug', $slug)->first();
         }
 
-        // === ИСПРАВЛЕНИЕ ЗДЕСЬ ===
+        return null;
+    }
+
+    /**
+     * Устанавливаем текущего тенанта в приложение и Request.
+     */
+    private function setTenant(
+        Request $request,
+        Tenant $tenant,
+        Closure $next
+    ) {
         if ($request->route()) {
             $request->route()->setParameter('tenant', $tenant->slug);
         }
-        // =========================
 
-        // Сохраняем tenant в контейнер (для доступа через app('tenant'))
         app()->instance('tenant', $tenant);
 
-        // Делаем доступным через request (самый надежный способ)
-        $request->tenant = $tenant;
+        $request->attributes->set('tenant', $tenant);
 
         return $next($request);
     }
 
-    private function resolveTenant($request): ?Tenant
-    {
-        $host = $request->getHost();
+    /**
+     * Существующая логика определения тенанта.
+     */
+    private function resolveTenant(
+        Request $request,
+        string $host
+    ): ?Tenant {
+        // 1. Тенант в URL: /t/{slug}
+        if (
+            in_array($host, $this->pathTenantHosts, true)
+            && $request->segment(1) === 't'
+        ) {
+            $slug = $request->segment(2);
 
-        // ---------------------------------------------------------
-        // 1. ПРОВЕРКА КАСТОМНЫХ ДОМЕНОВ ИЗ КОНФИГА
-        // ---------------------------------------------------------
-        $customDomains = config('tenant_domains.domain_mapping', []);
-
-        if (array_key_exists($host, $customDomains)) {
-            $slug = $customDomains[$host];
-            $tenant = Tenant::where('slug', $slug)->first();
-
-            if ($tenant) {
-                return $tenant;
+            if (!$slug || !preg_match('/^[a-zA-Z0-9_-]+$/', $slug)) {
+                return null;
             }
+
+            return Tenant::where('slug', $slug)->first();
         }
 
-        // ---------------------------------------------------------
-        // 2. СТАНДАРТНАЯ ЛОГИКА: Поддомены
-        // (Убрана жесткая проверка на localhost/127.0.0.1, так как
-        // теперь они обрабатываются глобально через system_domains)
-        // ---------------------------------------------------------
+        // 2. Поддомены.
         if (!filter_var($host, FILTER_VALIDATE_IP)) {
             $parts = explode('.', $host);
 
             if (count($parts) > 2) {
                 $slug = $parts[0];
 
-                if ($tenant = Tenant::where('slug', $slug)->first()) {
+                $tenant = Tenant::where('slug', $slug)->first();
+
+                if ($tenant) {
                     return $tenant;
                 }
             }
         }
 
-        // ---------------------------------------------------------
-        // 3. ФАЛЛБЭК: Первый сегмент URL
-        // ---------------------------------------------------------
+        // 3. Fallback: первый сегмент URL.
         $slug = $request->segment(1);
-        if ($slug) {
-            return Tenant::where('slug', $slug)->first();
+
+        return $slug
+            ? Tenant::where('slug', $slug)->first()
+            : null;
+    }
+
+    /**
+     * Приводим домен к единому виду.
+     * Кириллические домены преобразуются в Punycode.
+     */
+    private function normalizeHost(string $host): string
+    {
+        $host = strtolower(rtrim(trim($host), '.'));
+
+        if (function_exists('idn_to_ascii')) {
+            $ascii = idn_to_ascii(
+                $host,
+                IDNA_DEFAULT,
+                INTL_IDNA_VARIANT_UTS46
+            );
+
+            if ($ascii !== false) {
+                $host = strtolower($ascii);
+            }
         }
 
-        return null;
+        return $host;
     }
 }

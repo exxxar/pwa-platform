@@ -2,8 +2,8 @@
 
 namespace App\Services\Admin\Global;
 
-use App\Models\Role;
 use App\Models\Admin\Permission;
+use App\Models\Admin\Role;
 
 class RoleService
 {

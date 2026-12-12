@@ -1,0 +1,13 @@
+<template>
+  <div class="theme-picker-card">
+    <div class="picker-head"><div><strong>Акцентный цвет</strong><small>Кнопки, ссылки, иконки и выделения</small></div><button v-if="modelValue !== defaultColor" type="button" class="reset" @click="select(defaultColor)">Сбросить</button></div>
+    <div class="color-palette"><button v-for="color in colors" :key="color.hex" type="button" class="color-swatch" :class="{active:modelValue===color.hex}" :style="{background:color.hex}" :title="color.name" @click="select(color.hex)">{{ modelValue===color.hex?'✓':'' }}</button><label class="color-swatch custom" title="Свой цвет"><input type="color" :value="safeColor" @input="select($event.target.value)"></label></div>
+    <div class="preview" :style="{'--preview-accent':safeColor}"><span></span><b>Пример акцентной кнопки</b></div>
+  </div>
+</template>
+<script>
+export default { name:'ThemeColorPicker', props:{modelValue:{type:String,default:'#6257e8'}}, emits:['update:modelValue'], data:()=>({defaultColor:'#6257e8',colors:[{name:'Фиолетовый',hex:'#6257e8'},{name:'Синий',hex:'#2878d0'},{name:'Бирюзовый',hex:'#087e8b'},{name:'Изумрудный',hex:'#16835d'},{name:'Оранжевый',hex:'#d46b45'},{name:'Красный',hex:'#d84b58'},{name:'Розовый',hex:'#c34d83'},{name:'Графитовый',hex:'#526579'}]}), computed:{safeColor(){return /^#[\da-f]{6}$/i.test(this.modelValue||'')?this.modelValue:this.defaultColor}}, methods:{select(value){if(/^#[\da-f]{6}$/i.test(value||''))this.$emit('update:modelValue',value)}} }
+</script>
+<style scoped>
+.theme-picker-card{padding:14px;border:1px solid var(--tl-border,#e1e6ed);border-radius:14px;background:var(--tl-surface,#fff);color:var(--tl-text,#172033)}.picker-head{display:flex;justify-content:space-between;gap:10px}.picker-head strong,.picker-head small{display:block}.picker-head small{font-size:11px;color:var(--tl-muted,#687386);margin-top:3px}.reset{border:0;background:none;color:var(--tl-accent,#6257e8);font-size:11px}.color-palette{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}.color-swatch{width:32px;height:32px;border:2px solid transparent;border-radius:50%;color:#fff;font-weight:800;cursor:pointer;display:grid;place-items:center}.color-swatch.active{outline:2px solid var(--tl-text,#172033);outline-offset:2px}.color-swatch.custom{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);overflow:hidden}.color-swatch.custom input{width:100%;height:100%;opacity:0;cursor:pointer}.preview{display:flex;align-items:center;gap:9px;padding:10px;border-radius:9px;background:var(--tl-surface-raised,#f4f6f8);font-size:11px}.preview span{width:23px;height:23px;border-radius:7px;background:var(--preview-accent)}
+</style>

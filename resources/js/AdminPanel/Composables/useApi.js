@@ -8,7 +8,7 @@ export function useApi() {
 
     // Создаем экземпляр axios БЕЗ жёсткого Content-Type
     const apiClient = axios.create({
-        baseURL: '/admin',
+        baseURL: '/admin-panel',
         headers: {
             'Accept': 'application/json',
             // Убираем Content-Type отсюда — axios сам определит нужный

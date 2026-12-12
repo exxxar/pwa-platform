@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\Api\Mobile\V1\AuthController;
+use App\Http\Controllers\Api\Mobile\V1\PartnerController;
 use App\Http\Controllers\BasketController;
 use App\Http\Controllers\ProductController;
-use App\Http\Controllers\OrderController;
+
 use App\Http\Controllers\LocationController;
-use App\Http\Controllers\CollectionController;
+
+use App\Http\Controllers\Tenant\CollectionController;
+use App\Http\Controllers\Tenant\OrderController;
 use Illuminate\Support\Facades\Route;
 
 /*

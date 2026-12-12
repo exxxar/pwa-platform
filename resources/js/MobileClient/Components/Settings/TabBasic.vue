@@ -15,6 +15,20 @@
         </div>
 
         <div class="form-section">
+            <h3 class="section-title">
+                <i class="fa-solid fa-display"></i> Режим работы сайта
+            </h3>
+
+            <div class="form-field">
+                <label>Какую страницу показывать посетителям?</label>
+                <select v-model="form.taplink_mode" @change="emitDirty">
+                    <option value="taplink">TapLink — страница-визитка</option>
+                    <option value="shop">Магазин — каталог и услуги</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-section">
             <h3 class="section-title"><i class="fa-solid fa-address-book"></i> Контакты</h3>
             <div class="form-grid">
                 <div class="form-field">

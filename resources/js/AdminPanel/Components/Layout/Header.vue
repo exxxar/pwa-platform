@@ -1,53 +1,32 @@
 <template>
     <header class="header">
         <div class="header-left">
-            <button class="mobile-menu-btn" @click="toggleMobileMenu" title="Меню">☰</button>
-
-            <nav class="breadcrumbs" v-if="breadcrumbs.length > 0">
-                <template v-for="(crumb, index) in breadcrumbs" :key="index">
-                    <Link v-if="crumb.href" :href="crumb.href" class="breadcrumb-item">
-                        {{ crumb.label }}
-                    </Link>
-                    <span v-else class="breadcrumb-item current">{{ crumb.label }}</span>
+            <button class="mobile-menu-btn" type="button" @click="toggleMobileMenu" aria-label="Открыть меню">☰</button>
+            <nav class="breadcrumbs" aria-label="Навигация">
+                <template v-for="(crumb, index) in breadcrumbs" :key="`${crumb.label}-${index}`">
+                    <RouterLink v-if="crumb.to" :to="crumb.to" class="breadcrumb-link">{{ crumb.label }}</RouterLink>
+                    <span v-else class="breadcrumb-current">{{ crumb.label }}</span>
                     <span v-if="index < breadcrumbs.length - 1" class="breadcrumb-separator">/</span>
                 </template>
             </nav>
         </div>
-
         <div class="header-right">
-            <div class="user-menu" ref="userMenuRef">
-                <button class="user-btn" @click="toggleUserMenu" title="Меню пользователя">
-                    <div class="user-avatar">{{ userInitials }}</div>
-                    <div class="user-info" v-if="!isMobile">
-                        <div class="user-name">{{ authStore.user?.name || 'Администратор' }}</div>
-                        <div class="user-email">{{ authStore.user?.email || '' }}</div>
-                    </div>
-                    <span class="dropdown-arrow">▼</span>
+            <div ref="userMenuRef" class="user-menu">
+                <button class="user-btn" type="button" @click="showUserMenu = !showUserMenu">
+                    <span class="user-avatar">{{ userInitials }}</span>
+                    <span class="user-info"><strong>{{
+                            authStore.user?.name || 'Администратор'
+                        }}</strong><small>{{ authStore.user?.email || '' }}</small></span>
+                    <span class="dropdown-arrow">⌄</span>
                 </button>
-
-                <!-- 🆕 ИСПРАВЛЕНО: переименовали классы, чтобы Bootstrap их не скрывал -->
-                <div v-if="showUserMenu" class="user-dropdown-menu">
-                    <div class="user-dropdown-header">
-                        <div class="user-dropdown-name">{{ authStore.user?.name || 'Администратор' }}</div>
-                        <div class="user-dropdown-email">{{ authStore.user?.email || '' }}</div>
-                    </div>
-                    <div class="user-dropdown-divider"></div>
-
-                    <Link href="/admin/profile" class="user-dropdown-item">
-                        <span class="dropdown-icon">👤</span>
-                        Мой профиль
-                    </Link>
-
-                    <Link href="/admin/settings" class="user-dropdown-item">
-                        <span class="dropdown-icon">⚙️</span>
-                        Настройки
-                    </Link>
-
-                    <div class="user-dropdown-divider"></div>
-
-                    <button class="user-dropdown-item user-dropdown-logout" @click="handleLogout">
-                        <span class="dropdown-icon">🚪</span>
-                        Выйти из системы
+                <div v-if="showUserMenu" class="user-dropdown">
+                    <div class="dropdown-heading"><strong>{{ authStore.user?.name || 'Администратор' }}</strong><small>{{
+                            authStore.user?.email || ''
+                        }}</small></div>
+                    <RouterLink :to="{ name: 'admin.settings.index' }" class="dropdown-item"
+                                @click="showUserMenu = false">Настройки
+                    </RouterLink>
+                    <button class="dropdown-item logout-item" type="button" @click="handleLogout">Выйти из системы
                     </button>
                 </div>
             </div>
@@ -56,267 +35,249 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { Link, router, usePage } from '@inertiajs/vue3'
-import { useAuthStore } from '../../stores/auth'
+import {computed, onMounted, onUnmounted, ref} from 'vue'
+import {useRoute, useRouter, RouterLink} from 'vue-router'
+import {useAuthStore} from '../../stores/auth'
 
 const authStore = useAuthStore()
-const page = usePage()
-
+const route = useRoute()
+const router = useRouter()
 const showUserMenu = ref(false)
 const userMenuRef = ref(null)
-const isMobile = ref(typeof window !== 'undefined' ? window.innerWidth <= 768 : false)
 
-// 🛡️ Безопасное вычисление инициалов
+const labels = {
+    admin: 'Главная', tenants: 'Тенанты', 'admin-users': 'Администраторы',
+    roles: 'Роли', permissions: 'Разрешения', settings: 'Настройки',
+    'tenant-users': 'Пользователи', orders: 'Заказы', products: 'Товары',
+    transactions: 'Транзакции', dialogs: 'Диалоги', cashback: 'Кэшбэк',
+    referrals: 'Рефералы', reports: 'Отчёты',
+}
+
 const userInitials = computed(() => {
-    const name = String(authStore.user?.name || 'Администратор')
-    const parts = name.trim().split(' ')
-    if (parts.length >= 2) {
-        return (parts[0][0] + parts[1][0]).toUpperCase()
-    }
-    return name.substring(0, 2).toUpperCase()
+    const name = String(authStore.user?.name || 'Администратор').trim()
+    const parts = name.split(/\s+/).filter(Boolean)
+    return (parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2)).toUpperCase()
 })
 
-// 🛡️ Безопасное вычисление breadcrumbs с защитой от undefined
 const breadcrumbs = computed(() => {
-    // Если page или url еще не готовы, возвращаем пустой массив
-    if (!page || !page.url) {
-        return []
-    }
-
-    try {
-        const path = page.url.split('?')[0]
-
-        if (path === '/admin' || path === '/admin/') {
-            return [{ label: 'Главная', href: null }]
-        }
-
-        const parts = path.split('/').filter(Boolean)
-        const crumbs = [{ label: 'Главная', href: '/admin' }]
-
-        const labelsMap = {
-            'tenants': 'Тенанты',
-            'admin-users': 'Администраторы',
-            'roles': 'Роли',
-            'permissions': 'Разрешения',
-            'settings': 'Настройки',
-            'profile': 'Профиль',
-            'tenant-users': 'Пользователи',
-            'orders': 'Заказы',
-            'products': 'Товары',
-            'transactions': 'Транзакции',
-            'dialogs': 'Диалоги',
-            'cashback': 'Кэшбэк',
-            'referrals': 'Рефералы',
-            'reports': 'Отчеты',
-            'dashboard': 'Главная'
-        }
-
-        let currentPath = ''
-        parts.forEach((part, index) => {
-            if (part === 'admin') return
-
-            currentPath += '/' + part
-
-            if (!isNaN(part)) {
-                crumbs.push({ label: 'Просмотр', href: null })
-            } else {
-                const isLast = index === parts.length - 1
-                crumbs.push({
-                    label: labelsMap[part] || part.charAt(0).toUpperCase() + part.slice(1),
-                    href: isLast ? null : currentPath
-                })
-            }
+    const segments = route.path.split('/').filter(Boolean)
+    const crumbs = [{label: 'Главная', to: {name: 'admin.dashboard'}}]
+    let accumulated = '/admin'
+    segments.slice(1).forEach((part, index, list) => {
+        accumulated += `/${part}`
+        const numeric = /^\d+$/.test(part)
+        crumbs.push({
+            label: numeric ? 'Просмотр' : (labels[part] || part),
+            to: index === list.length - 1 ? null : {path: accumulated},
         })
-
-        return crumbs
-    } catch (error) {
-        console.warn('Ошибка при построении breadcrumbs:', error)
-        return [] // Возвращаем пустой массив в случае любой ошибки
-    }
+    })
+    if (segments.length <= 1) return [{label: 'Главная', to: null}]
+    return crumbs
 })
 
-const toggleUserMenu = () => {
-    showUserMenu.value = !showUserMenu.value
-}
-
-const handleClickOutside = (event) => {
-    if (userMenuRef.value && !userMenuRef.value.contains(event.target)) {
-        showUserMenu.value = false
-    }
-}
-
-const handleLogout = () => {
+const toggleMobileMenu = () => window.dispatchEvent(new Event('admin:toggle-mobile-menu'))
+const handleLogout = async () => {
     showUserMenu.value = false
-    router.post('/admin/logout')
+    try {
+        await authStore.logout()
+        await router.replace({name: 'admin.login'})
+    } catch (error) {
+        console.error('Ошибка выхода:', error)
+    }
 }
-
-const toggleMobileMenu = () => {
-    console.log('Toggle mobile menu')
+const handleClickOutside = (event) => {
+    if (userMenuRef.value && !userMenuRef.value.contains(event.target)) showUserMenu.value = false
 }
-
-const handleResize = () => {
-    isMobile.value = window.innerWidth <= 768
-}
-
-onMounted(() => {
-    document.addEventListener('click', handleClickOutside)
-    window.addEventListener('resize', handleResize)
-})
-
-onUnmounted(() => {
-    document.removeEventListener('click', handleClickOutside)
-    window.removeEventListener('resize', handleResize)
-})
+onMounted(() => document.addEventListener('click', handleClickOutside))
+onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 </script>
+
 
 <style scoped>
 .header {
-    height: 64px;
-    background: white;
-    border-bottom: 1px solid #e2e8f0;
+    height: 70px;
+    flex: 0 0 70px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 24px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    position: relative;
-    z-index: 50;
+    gap: 18px;
+    padding: 0 28px;
+    background: rgba(255, 255, 255, .94);
+    border-bottom: 1px solid #e8ebf3;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px)
 }
 
-/* ... (ваши стили для header-left, breadcrumbs и user-btn остаются без изменений) ... */
+.header-left, .header-right, .breadcrumbs {
+    display: flex;
+    align-items: center;
+    min-width: 0
+}
+
+.breadcrumbs {
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px
+}
+
+.breadcrumb-link {
+    color: #7a849a;
+    text-decoration: none
+}
+
+.breadcrumb-link:hover {
+    color: #596be8
+}
+
+.breadcrumb-current {
+    color: #202a40;
+    font-weight: 650
+}
+
+.breadcrumb-separator {
+    color: #c1c7d4
+}
+
+.mobile-menu-btn {
+    display: none;
+    width: 38px;
+    height: 38px;
+    margin-right: 12px;
+    border: 1px solid #e6e9f1;
+    border-radius: 10px;
+    color: #29334b;
+    background: #fff;
+    font-size: 18px
+}
 
 .user-menu {
-    position: relative;
+    position: relative
 }
 
 .user-btn {
     display: flex;
     align-items: center;
-    gap: 12px;
-    background: none;
-    border: none;
+    gap: 11px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
     cursor: pointer;
-    padding: 8px;
-    border-radius: 8px;
-    transition: background 0.2s;
+    text-align: left
 }
 
 .user-btn:hover {
-    background: #f7fafc;
+    background: #f5f6fb
 }
 
 .user-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    font-size: 14px;
-    flex-shrink: 0;
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: #fff;
+    background: linear-gradient(140deg, #6577ee, #8a5ce6);
+    font-size: 13px;
+    font-weight: 750
 }
 
 .user-info {
-    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 3px
 }
 
-.user-name {
-    font-size: 14px;
-    font-weight: 500;
-    color: #2d3748;
+.user-info strong {
+    color: #202a40;
+    font-size: 12px
 }
 
-.user-email {
-    font-size: 12px;
-    color: #718096;
+.user-info small {
+    color: #8a93a7;
+    font-size: 11px
 }
 
 .dropdown-arrow {
-    font-size: 10px;
-    color: #718096;
+    color: #8790a4
 }
 
-/* 🆕 ИСПРАВЛЕНО: Уникальные классы + явный display: block */
-.user-dropdown-menu {
+.user-dropdown {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + 10px);
     right: 0;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
-    min-width: 240px;
-    z-index: 9999;
-    overflow: hidden;
-    display: block; /* 🆕 Принудительно показываем, перебивая Bootstrap */
-    animation: fadeIn 0.15s ease-out;
+    z-index: 120;
+    width: 230px;
+    padding: 8px;
+    border: 1px solid #e9ecf3;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 16px 45px rgba(25, 35, 60, .14)
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.user-dropdown-header {
-    padding: 16px;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.user-dropdown-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: #2d3748;
-    margin-bottom: 4px;
-}
-
-.user-dropdown-email {
-    font-size: 12px;
-    color: #718096;
-    word-break: break-all;
-}
-
-.user-dropdown-divider {
-    height: 1px;
-    background: #e2e8f0;
-}
-
-.user-dropdown-item {
-    width: 100%;
-    padding: 12px 16px;
-    background: none;
-    border: none;
-    text-align: left;
-    cursor: pointer;
+.dropdown-heading {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 14px;
-    color: #2d3748;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px;
+    border-bottom: 1px solid #edf0f5;
+    margin-bottom: 5px
+}
+
+.dropdown-heading strong {
+    color: #202a40;
+    font-size: 13px
+}
+
+.dropdown-heading small {
+    color: #8992a5;
+    font-size: 11px
+}
+
+.dropdown-item {
+    width: 100%;
+    display: block;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    color: #46516a;
+    background: transparent;
     text-decoration: none;
-    transition: background 0.2s, color 0.2s;
+    text-align: left;
+    font-size: 12px;
+    cursor: pointer
 }
 
-.user-dropdown-item:hover {
-    background: #f7fafc;
-    color: #667eea;
+.dropdown-item:hover {
+    color: #5366e8;
+    background: #f4f5ff
 }
 
-.user-dropdown-logout:hover {
-    background: #fee2e2;
-    color: #dc2626;
-}
-
-.dropdown-icon {
-    font-size: 18px;
-    width: 20px;
-    text-align: center;
+.logout-item {
+    color: #d34d61
 }
 
 @media (max-width: 768px) {
-    .header { padding: 0 16px; }
-    .user-info { display: none; }
+    .header {
+        height: 60px;
+        flex-basis: 60px;
+        padding: 0 14px
+    }
+
+    .mobile-menu-btn {
+        display: block
+    }
+
+    .user-info, .dropdown-arrow {
+        display: none
+    }
+
+    .breadcrumbs {
+        font-size: 12px;
+        gap: 7px
+    }
 }
 </style>
+

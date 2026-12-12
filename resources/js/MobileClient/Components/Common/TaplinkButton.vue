@@ -1,25 +1,20 @@
 <template>
-    <!-- Обычный тег <a> для нативного перехода без Vue Router -->
     <a
         v-if="href"
         :href="href"
         target="_blank"
+        rel="noopener noreferrer"
         class="premium-taplink-btn"
-        :aria-label="label"
+        :aria-label="buttonLabel"
     >
-        <!-- Анимированный градиентный фон -->
         <span class="btn-gradient-bg"></span>
-
-        <!-- Стеклянный слой -->
         <span class="btn-glass-layer"></span>
 
-        <!-- Контент кнопки -->
         <span class="btn-content">
             <i :class="icon" class="btn-icon"></i>
-            <span class="btn-text">{{ label }}</span>
+            <span class="btn-text">{{ buttonLabel }}</span>
         </span>
 
-        <!-- Эффект свечения при наведении -->
         <span class="btn-hover-glow"></span>
     </a>
 </template>
@@ -29,17 +24,14 @@ export default {
     name: 'TaplinkButton',
 
     props: {
-        // Объект tenant, который уже есть в вашем приложении
         tenant: {
             type: Object,
             default: null
         },
-        // Текст кнопки
         label: {
             type: String,
-            default: 'Открыть Taplink'
+            default: ''
         },
-        // Иконка (FontAwesome)
         icon: {
             type: String,
             default: 'fa-solid fa-arrow-up-right-from-square'
@@ -47,12 +39,25 @@ export default {
     },
 
     computed: {
+        mode() {
+            return this.tenant?.meta?.taplink?.mode || 'taplink';
+        },
+
         href() {
-            return '/taplink';
+            return '/';
+        },
+
+        buttonLabel() {
+            if (this.label) return this.label;
+
+            return this.mode === 'shop'
+                ? 'Открыть магазин'
+                : 'Открыть Taplink';
         }
     }
 };
 </script>
+
 
 <style lang="scss" scoped>
 $btn-primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);

@@ -9,7 +9,7 @@ class CheckRole
 {
     public function handle($request, Closure $next, string $role)
     {
-        $user = Auth::user();
+        $user = Auth::guard('web')->user();
 
         if (!$user) {
             abort(403, 'Unauthorized');

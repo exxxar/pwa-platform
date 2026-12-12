@@ -1,14 +1,29 @@
 <script setup>
 import { useForm, Head } from '@inertiajs/vue3'
 
+const csrfToken = document
+    .querySelector('meta[name="csrf-token"]')
+    ?.getAttribute('content')
+
 const form = useForm({
+    _token: csrfToken,
     email: '',
     password: '',
     remember: false,
 })
 
 const submit = () => {
-    form.post('/admin/login', {
+    const token = document
+        .querySelector('meta[name="csrf-token"]')
+        ?.getAttribute('content')
+
+    console.log('CSRF token:', token)
+    console.log('Cookies:', document.cookie)
+
+    form.post('/admin-panel/login', {
+        headers: {
+            'X-CSRF-TOKEN': token,
+        },
         onFinish: () => form.reset('password'),
     })
 }

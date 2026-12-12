@@ -234,7 +234,14 @@
 
             <OrderPeriscope />
             <AppDivider icon="fa-regular fa-address-card" text="Делимся контактами" class="flex-grow-1 m-0 my-3" />
-            <TaplinkButton class="mb-3" label="Таплинк" icon="fa-regular fa-hand-pointer"/>
+            <TaplinkButton
+                class="mb-3"
+                :tenant="tenant"
+                :label="tenant?.meta?.taplink?.mode === 'shop' ? 'Магазин' : 'Таплинк'"
+                :icon="tenant?.meta?.taplink?.mode === 'shop'
+        ? 'fa-solid fa-store'
+        : 'fa-regular fa-hand-pointer'"
+            />
 
             <!-- ===== АДМИНКА (только для админов) ===== -->
             <template v-if="isAdmin">

@@ -124,6 +124,9 @@ export default {
                     { day: 'Воскресенье', start_at: '08:00', end_at: '20:00', closed: false, closed_comment: 'Выходной' }
                 ]
             },
+            taplink: {
+                mode: this.form.taplink_mode || 'taplink'
+            },
             telegramForm: {
                 enabled: false,
                 token: '',

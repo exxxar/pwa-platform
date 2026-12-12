@@ -160,6 +160,11 @@ class Tenant extends Model
         return $this->hasMany(Integration::class);
     }
 
+    public function domains()
+    {
+        return $this->hasMany(TenantDomain::class);
+    }
+
     public function partners(): hasMany
     {
         return $this->hasMany(Partner::class);

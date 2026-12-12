@@ -1,887 +1,154 @@
 <template>
-    <div class="taplink-admin">
-        <!-- Заголовок -->
-        <div class="admin-header">
-            <div class="header-info">
-                <h2 class="header-title">Управление ссылками</h2>
-                <p class="header-subtitle">Настройте отображение кнопок в вашем профиле</p>
+    <section class="tl-links-admin tl-editor-card">
+        <div class="tl-links-head">
+            <div>
+                <span class="tl-kicker">УПРАВЛЕНИЕ ССЫЛКАМИ</span>
+                <h2>Дополнительные ссылки</h2>
+                <p>Создавайте отдельные ссылки, управляйте их видимостью и порядком отображения.</p>
             </div>
-            <button class="btn-primary-modern" @click="openModal()">
-                <i class="fa-solid fa-plus"></i>
-                <span>Добавить ссылку</span>
-            </button>
+            <button type="button" class="tl-links-primary" @click="openModal()"><i class="fa-solid fa-plus"></i> Добавить ссылку</button>
         </div>
 
-        <!-- Загрузка -->
-        <div v-if="isLoading" class="loading-state">
-            <div class="spinner"></div>
-            <p>Загрузка данных...</p>
+        <div v-if="isLoading" class="tl-links-state"><span class="tl-links-spinner"></span>Загружаем ссылки…</div>
+        <div v-else-if="!links.length" class="tl-links-empty">
+            <span><i class="fa-solid fa-link-slash"></i></span>
+            <strong>Ссылок пока нет</strong>
+            <p>Добавьте первую ссылку — она появится в этом списке.</p>
         </div>
-
-        <!-- Список ссылок -->
-        <div v-else class="links-container">
-            <div v-if="links.length === 0" class="empty-state">
-                <div class="empty-icon">
-                    <i class="fa-solid fa-link-slash"></i>
+        <div v-else class="tl-links-list">
+            <article v-for="(link, index) in links" :key="link.id" class="tl-link-card" :class="{'is-inactive': !link.is_active}">
+                <div class="tl-link-main">
+                    <div class="tl-link-icon" :style="{backgroundColor: link.icon_bg || '#6257e8'}"><i :class="link.icon || 'fa-solid fa-link'"></i></div>
+                    <div class="tl-link-copy"><strong>{{ link.title || 'Без названия' }}</strong><a :href="link.url" target="_blank" rel="noopener noreferrer">{{ link.url }}</a></div>
+                    <label class="tl-link-switch"><input type="checkbox" :checked="!!link.is_active" @change="toggleActive(link)"><span></span><small>{{ link.is_active ? 'Вкл' : 'Выкл' }}</small></label>
                 </div>
-                <h3>Ссылок пока нет</h3>
-                <p>Нажмите кнопку выше, чтобы добавить первую ссылку</p>
-            </div>
-
-            <transition-group name="list" tag="div" class="links-list">
-                <div
-                    v-for="(link, index) in links"
-                    :key="link.id"
-                    class="link-card"
-                    :class="{ 'is-inactive': !link.is_active }"
-                >
-                    <div class="card-content">
-                        <!-- Иконка -->
-                        <div class="link-icon-wrapper" :style="{ backgroundColor: link.icon_bg }">
-                            <i :class="link.icon || 'fa-solid fa-link'"></i>
-                        </div>
-
-                        <!-- Информация -->
-                        <div class="link-info">
-                            <div class="link-title">{{ link.title }}</div>
-                            <div class="link-url">{{ link.url }}</div>
-                        </div>
-
-                        <!-- Переключатель -->
-                        <div class="switch-wrapper">
-                            <label class="modern-switch">
-                                <input type="checkbox" :checked="link.is_active" @change="toggleActive(link)">
-                                <span class="slider"></span>
-                            </label>
-                            <span class="switch-label">{{ link.is_active ? 'Вкл' : 'Выкл' }}</span>
-                        </div>
-                    </div>
-
-                    <!-- Панель действий -->
-                    <div class="card-actions">
-                        <button class="action-btn" :disabled="index === 0" @click="moveLink(link, 'up')" title="Вверх">
-                            <i class="fa-solid fa-arrow-up"></i>
-                        </button>
-                        <button class="action-btn" :disabled="index === links.length - 1" @click="moveLink(link, 'down')" title="Вниз">
-                            <i class="fa-solid fa-arrow-down"></i>
-                        </button>
-                        <div class="action-divider"></div>
-                        <button class="action-btn edit" @click="openModal(link)" title="Редактировать">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button class="action-btn delete" @click="deleteLink(link.id)" title="Удалить">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </div>
+                <div class="tl-link-actions">
+                    <button type="button" :disabled="index === 0" title="Переместить вверх" @click="moveLink(link, 'up')"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button type="button" :disabled="index === links.length - 1" title="Переместить вниз" @click="moveLink(link, 'down')"><i class="fa-solid fa-arrow-down"></i></button>
+                    <i class="tl-link-action-divider"></i>
+                    <button type="button" title="Редактировать" @click="openModal(link)"><i class="fa-solid fa-pen"></i></button>
+                    <button type="button" class="is-danger" title="Удалить" @click="deleteLink(link.id)"><i class="fa-solid fa-trash"></i></button>
                 </div>
-            </transition-group>
+            </article>
         </div>
 
-        <!-- Современная Модальное окно -->
-        <transition name="modal-fade">
-            <div v-if="showModal" class="modal-overlay" @click.self="closeModal">
-                <div class="modal-container">
-                    <!-- Шапка -->
-                    <div class="modal-header">
-                        <h3>{{ isEditing ? 'Редактировать ссылку' : 'Новая ссылка' }}</h3>
-                        <button class="modal-close" @click="closeModal">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
-
-                    <!-- Тело -->
-                    <div class="modal-body">
-                        <form @submit.prevent="saveLink">
-                            <div class="form-group">
-                                <label class="form-label">Название</label>
-                                <input v-model="form.title" type="text" class="form-input" required placeholder="Например: Наш Telegram">
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">Ссылка (URL)</label>
-                                <input v-model="form.url" type="url" class="form-input" required placeholder="https://...">
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group flex-grow">
-                                    <label class="form-label">Иконка</label>
-                                    <div class="icon-selector-wrapper">
-                                        <input v-model="form.icon" type="text" class="form-input icon-input" readonly placeholder="fa-solid fa-link">
-                                        <button type="button" class="btn-select-icon" @click="showIconPicker = !showIconPicker">
-                                            <i class="fa-solid fa-icons"></i>
-                                        </button>
-                                        <!-- Живой предпросмотр -->
-                                        <div class="icon-preview" :style="{ backgroundColor: form.icon_bg }">
-                                            <i :class="form.icon || 'fa-solid fa-link'"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="form-group flex-shrink">
-                                    <label class="form-label">Цвет</label>
-                                    <div class="color-picker-wrapper">
-                                        <input v-model="form.icon_bg" type="color" class="color-input">
-                                        <span class="color-hex">{{ form.icon_bg }}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Выпадающая сетка иконок -->
-                            <transition name="slide-down">
-                                <div v-if="showIconPicker" class="icon-picker-panel">
-                                    <div class="picker-search">
-                                        <i class="fa-solid fa-magnifying-glass"></i>
-                                        <input v-model="iconSearchQuery" type="text" placeholder="Поиск (напр: telegram, phone)...">
-                                    </div>
-                                    <div class="icon-grid">
-                                        <button
-                                            v-for="icon in filteredIcons"
-                                            :key="icon"
-                                            type="button"
-                                            class="icon-grid-item"
-                                            :class="{ 'is-active': form.icon === icon }"
-                                            @click="selectIcon(icon)"
-                                        >
-                                            <i :class="icon"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </transition>
-
-                            <!-- Футер модалки -->
-                            <div class="modal-footer">
-                                <button type="button" class="btn-secondary" @click="closeModal">Отмена</button>
-                                <button type="submit" class="btn-primary" :disabled="isSaving">
-                                    <span v-if="isSaving" class="btn-spinner"></span>
-                                    {{ isEditing ? 'Сохранить' : 'Добавить' }}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+        <transition name="tl-link-modal">
+            <div v-if="showModal" class="tl-link-modal-backdrop" @click.self="closeModal">
+                <div class="tl-link-modal" role="dialog" aria-modal="true" :aria-label="isEditing ? 'Редактирование ссылки' : 'Новая ссылка'">
+                    <header class="tl-link-modal-head"><div><span class="tl-kicker">TAPLINK STUDIO</span><h3>{{ isEditing ? 'Редактировать ссылку' : 'Новая ссылка' }}</h3></div><button type="button" @click="closeModal" aria-label="Закрыть">×</button></header>
+                    <form @submit.prevent="saveLink" class="tl-link-modal-body">
+                        <label class="tl-link-field"><span>Название ссылки</span><input v-model.trim="form.title" required maxlength="120" placeholder="Например: Наш Telegram"></label>
+                        <label class="tl-link-field"><span>Адрес (URL)</span><input v-model.trim="form.url" type="url" required placeholder="https://example.com"></label>
+                        <div class="tl-link-form-row">
+                            <label class="tl-link-field tl-link-icon-field"><span>Иконка Font Awesome</span><div class="tl-link-icon-input"><input v-model="form.icon" readonly placeholder="fa-solid fa-link"><button type="button" @click="showIconPicker = !showIconPicker" title="Выбрать иконку"><i class="fa-solid fa-icons"></i></button><span :style="{backgroundColor: form.icon_bg}"><i :class="form.icon || 'fa-solid fa-link'"></i></span></div></label>
+                            <label class="tl-link-field tl-link-color-field"><span>Цвет</span><div class="tl-link-color"><input v-model="form.icon_bg" type="color"><code>{{ form.icon_bg }}</code></div></label>
+                        </div>
+                        <div v-if="showIconPicker" class="tl-link-icon-picker">
+                            <input v-model="iconSearchQuery" type="search" placeholder="Поиск: telegram, phone…">
+                            <div class="tl-link-icon-grid"><button v-for="icon in filteredIcons" :key="icon" type="button" :class="{'is-selected': form.icon === icon}" :title="icon" @click="selectIcon(icon)"><i :class="icon"></i></button></div>
+                            <small>Выберите иконку для этой ссылки.</small>
+                        </div>
+                        <footer class="tl-link-modal-actions"><button type="button" class="tl-links-secondary" @click="closeModal">Отмена</button><button type="submit" class="tl-links-primary" :disabled="isSaving">{{ isSaving ? 'Сохраняем…' : (isEditing ? 'Сохранить' : 'Добавить ссылку') }}</button></footer>
+                    </form>
                 </div>
             </div>
         </transition>
-    </div>
+        <div v-if="notice" class="tl-links-notice">{{ notice }}</div>
+    </section>
 </template>
 
 <script>
-import axios from 'axios';
+import axios from 'axios'
 
 export default {
-    name: "TapLinkAdmin",
+    name: 'TapLinkLinksAdmin',
     data() {
         return {
-            links: [],
-            isLoading: false,
-            isSaving: false,
-            showModal: false,
-            showIconPicker: false,
-            iconSearchQuery: '',
-            isEditing: false,
-            form: {
-                id: null,
-                title: '',
-                url: '',
-                icon: 'fa-solid fa-link',
-                icon_bg: '#6366f1' // Современный индиго по умолчанию
-            },
+            links: [], isLoading: false, isSaving: false, showModal: false, showIconPicker: false,
+            iconSearchQuery: '', isEditing: false, notice: '', noticeTimer: null,
+            form: {id: null, title: '', url: '', icon: 'fa-solid fa-link', icon_bg: '#6257e8'},
             availableIcons: [
-                'fa-brands fa-telegram', 'fa-brands fa-whatsapp', 'fa-brands fa-vk',
-                'fa-brands fa-instagram', 'fa-brands fa-youtube', 'fa-brands fa-tiktok',
-                'fa-brands fa-facebook', 'fa-brands fa-twitter', 'fa-brands fa-github',
-                'fa-solid fa-globe', 'fa-solid fa-link', 'fa-solid fa-phone',
-                'fa-solid fa-envelope', 'fa-solid fa-location-dot', 'fa-solid fa-clock',
-                'fa-solid fa-star', 'fa-solid fa-heart', 'fa-solid fa-bolt',
-                'fa-solid fa-cart-shopping', 'fa-solid fa-bag-shopping', 'fa-solid fa-gift',
-                'fa-solid fa-file-pdf', 'fa-solid fa-image', 'fa-solid fa-video',
-                'fa-solid fa-music', 'fa-solid fa-calendar', 'fa-solid fa-user',
-                'fa-solid fa-comments', 'fa-solid fa-share-nodes', 'fa-solid fa-qrcode'
+                'fa-brands fa-telegram','fa-brands fa-whatsapp','fa-brands fa-vk','fa-brands fa-instagram','fa-brands fa-youtube','fa-brands fa-tiktok','fa-brands fa-facebook','fa-brands fa-x-twitter','fa-brands fa-github','fa-brands fa-discord','fa-brands fa-odnoklassniki',
+                'fa-solid fa-globe','fa-solid fa-link','fa-solid fa-phone','fa-solid fa-envelope','fa-solid fa-location-dot','fa-solid fa-clock','fa-solid fa-star','fa-solid fa-heart','fa-solid fa-bolt','fa-solid fa-cart-shopping','fa-solid fa-bag-shopping','fa-solid fa-gift','fa-solid fa-file-pdf','fa-solid fa-image','fa-solid fa-video','fa-solid fa-music','fa-solid fa-calendar','fa-solid fa-user','fa-solid fa-comments','fa-solid fa-share-nodes','fa-solid fa-qrcode','fa-solid fa-map','fa-solid fa-house','fa-solid fa-briefcase','fa-solid fa-credit-card','fa-solid fa-truck','fa-solid fa-car','fa-solid fa-utensils','fa-solid fa-calendar-check','fa-solid fa-paper-plane'
             ]
         }
     },
     computed: {
         filteredIcons() {
-            if (!this.iconSearchQuery) return this.availableIcons;
-            const query = this.iconSearchQuery.toLowerCase();
-            return this.availableIcons.filter(icon => icon.toLowerCase().includes(query));
+            const q = this.iconSearchQuery.trim().toLowerCase()
+            return q ? this.availableIcons.filter(icon => icon.toLowerCase().includes(q)) : this.availableIcons
         }
     },
-    mounted() {
-        this.fetchLinks();
-    },
+    mounted() { this.fetchLinks() },
+    beforeUnmount() { if (this.noticeTimer) clearTimeout(this.noticeTimer) },
     methods: {
+        notify(message) {
+            this.notice = message
+            if (this.noticeTimer) clearTimeout(this.noticeTimer)
+            this.noticeTimer = setTimeout(() => { this.notice = '' }, 2600)
+        },
         async fetchLinks() {
-            this.isLoading = true;
+            this.isLoading = true
             try {
-                const response = await axios.get('/admin/tap-links');
-                this.links = response.data;
+                const response = await axios.get('/admin/tap-links')
+                this.links = Array.isArray(response.data) ? response.data : (response.data?.data || [])
             } catch (error) {
-                console.error('Ошибка загрузки:', error);
-            } finally {
-                this.isLoading = false;
-            }
+                console.error('Ошибка загрузки ссылок:', error)
+                this.notify('Не удалось загрузить ссылки')
+            } finally { this.isLoading = false }
         },
         openModal(link = null) {
-            this.showIconPicker = false;
-            this.iconSearchQuery = '';
-            if (link) {
-                this.isEditing = true;
-                this.form = { ...link };
-            } else {
-                this.isEditing = false;
-                this.form = { id: null, title: '', url: '', icon: 'fa-solid fa-link', icon_bg: '#6366f1' };
-            }
-            this.showModal = true;
+            this.showIconPicker = false
+            this.iconSearchQuery = ''
+            this.isEditing = !!link
+            this.form = link
+                ? {id: link.id, title: link.title || '', url: link.url || '', icon: link.icon || 'fa-solid fa-link', icon_bg: link.icon_bg || '#6257e8'}
+                : {id: null, title: '', url: '', icon: 'fa-solid fa-link', icon_bg: '#6257e8'}
+            this.showModal = true
         },
-        closeModal() {
-            this.showModal = false;
-            this.showIconPicker = false;
-        },
-        selectIcon(icon) {
-            this.form.icon = icon;
-            this.showIconPicker = false;
-            this.iconSearchQuery = '';
-        },
+        closeModal() { this.showModal = false; this.showIconPicker = false },
+        selectIcon(icon) { this.form.icon = icon; this.showIconPicker = false; this.iconSearchQuery = '' },
         async saveLink() {
-            this.isSaving = true;
+            this.isSaving = true
             try {
-                if (this.isEditing) {
-                    await axios.put(`/admin/tap-links/${this.form.id}`, this.form);
-                } else {
-                    await axios.post('/admin/tap-links', this.form);
-                }
-                this.closeModal();
-                await this.fetchLinks();
+                if (this.isEditing) await axios.put(`/admin/tap-links/${this.form.id}`, {...this.form})
+                else await axios.post('/admin/tap-links', {...this.form})
+                this.closeModal()
+                await this.fetchLinks()
+                this.notify(this.isEditing ? 'Ссылка обновлена' : 'Ссылка добавлена')
             } catch (error) {
-                console.error('Ошибка сохранения:', error);
-                alert('Ошибка сохранения. Проверьте данные.');
-            } finally {
-                this.isSaving = false;
-            }
+                console.error('Ошибка сохранения ссылки:', error)
+                this.notify(error.response?.data?.message || 'Не удалось сохранить ссылку')
+            } finally { this.isSaving = false }
         },
         async deleteLink(id) {
-            if (!confirm('Вы уверены, что хотите удалить эту ссылку?')) return;
-            try {
-                await axios.delete(`/admin/tap-links/${id}`);
-                await this.fetchLinks();
-            } catch (error) {
-                console.error('Ошибка удаления:', error);
-            }
+            if (!window.confirm('Удалить эту ссылку?')) return
+            try { await axios.delete(`/admin/tap-links/${id}`); await this.fetchLinks(); this.notify('Ссылка удалена') }
+            catch (error) { console.error('Ошибка удаления ссылки:', error); this.notify('Не удалось удалить ссылку') }
         },
         async toggleActive(link) {
-            try {
-                await axios.put(`/admin/tap-links/${link.id}`, { ...link, is_active: !link.is_active });
-                await this.fetchLinks();
-            } catch (error) {
-                console.error('Ошибка обновления статуса:', error);
-            }
+            const next = !link.is_active
+            try { await axios.put(`/admin/tap-links/${link.id}`, {...link, is_active: next}); await this.fetchLinks() }
+            catch (error) { console.error('Ошибка статуса ссылки:', error); this.notify('Не удалось изменить статус') }
         },
         async moveLink(link, direction) {
-            try {
-                const response = await axios.post(`/admin/tap-links/${link.id}/move`, { direction });
-                this.links = response.data;
-            } catch (error) {
-                console.error('Ошибка сортировки:', error);
-            }
+            try { const response = await axios.post(`/admin/tap-links/${link.id}/move`, {direction}); this.links = Array.isArray(response.data) ? response.data : (response.data?.data || []) }
+            catch (error) { console.error('Ошибка сортировки ссылок:', error); this.notify('Не удалось изменить порядок') }
         }
     }
 }
 </script>
 
-<style scoped lang="scss">
-// ==========================================
-// ПЕРЕМЕННЫЕ И БАЗА
-// ==========================================
-$primary: #6366f1;
-$primary-hover: #4f46e5;
-$danger: #ef4444;
-$danger-hover: #dc2626;
-$success: #10b981;
-$bg-page: #f8fafc;
-$bg-card: #ffffff;
-$text-main: #0f172a;
-$text-muted: #64748b;
-$border: #e2e8f0;
-$radius: 16px;
-$shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-$shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-$shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-
-.taplink-admin {
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 2rem 1rem;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    color: $text-main;
-}
-
-// ==========================================
-// ЗАГОЛОВОК
-// ==========================================
-.admin-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2rem;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-
-.header-title {
-    font-size: 1.5rem;
-    font-weight: 700;
-    margin: 0 0 0.25rem 0;
-    color: $text-main;
-}
-
-.header-subtitle {
-    font-size: 0.875rem;
-    color: $text-muted;
-    margin: 0;
-}
-
-.btn-primary-modern {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: $primary;
-    color: white;
-    border: none;
-    padding: 0.75rem 1.5rem;
-    border-radius: 99px;
-    font-weight: 600;
-    font-size: 0.875rem;
-    cursor: pointer;
-    box-shadow: 0 4px 14px 0 rgba(99, 102, 241, 0.39);
-    transition: all 0.2s ease;
-
-    &:hover {
-        background: $primary-hover;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.23);
-    }
-    &:active { transform: translateY(0); }
-}
-
-// ==========================================
-// СПИСОК И КАРТОЧКИ
-// ==========================================
-.links-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.link-card {
-    background: $bg-card;
-    border: 1px solid $border;
-    border-radius: $radius;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-
-    &:hover {
-        border-color: rgba(99, 102, 241, 0.3);
-        box-shadow: $shadow-md;
-        transform: translateY(-2px);
-    }
-
-    &.is-inactive {
-        opacity: 0.6;
-        background: #f8fafc;
-
-        .link-title { color: $text-muted; }
-    }
-}
-
-.card-content {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.link-icon-wrapper {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 1.25rem;
-    flex-shrink: 0;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
-}
-
-.link-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.link-title {
-    font-weight: 600;
-    font-size: 0.95rem;
-    margin-bottom: 0.25rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: color 0.2s;
-}
-
-.link-url {
-    font-size: 0.8rem;
-    color: $text-muted;
-    font-family: monospace;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-// Переключатель
-.switch-wrapper {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.25rem;
-}
-
-.switch-label {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: $text-muted;
-    text-transform: uppercase;
-}
-
-.modern-switch {
-    position: relative;
-    display: inline-block;
-    width: 44px;
-    height: 24px;
-
-    input { opacity: 0; width: 0; height: 0; }
-
-    .slider {
-        position: absolute;
-        cursor: pointer;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background-color: #cbd5e1;
-        transition: .3s;
-        border-radius: 34px;
-
-        &:before {
-            position: absolute;
-            content: "";
-            height: 18px;
-            width: 18px;
-            left: 3px;
-            bottom: 3px;
-            background-color: white;
-            transition: .3s;
-            border-radius: 50%;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-        }
-    }
-
-    input:checked + .slider { background-color: $success; }
-    input:checked + .slider:before { transform: translateX(20px); }
-}
-
-// Действия
-.card-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    padding-top: 0.75rem;
-    border-top: 1px dashed $border;
-}
-
-.action-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: $text-muted;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s;
-
-    &:hover:not(:disabled) {
-        background: #f1f5f9;
-        color: $text-main;
-    }
-    &:disabled {
-        opacity: 0.3;
-        cursor: not-allowed;
-    }
-    &.edit:hover { background: rgba(99, 102, 241, 0.1); color: $primary; }
-    &.delete:hover { background: rgba(239, 68, 68, 0.1); color: $danger; }
-}
-
-.action-divider {
-    width: 1px;
-    height: 20px;
-    background: $border;
-    margin: 0 0.25rem;
-}
-
-// ==========================================
-// ПУСТОЕ СОСТОЯНИЕ И ЗАГРУЗКА
-// ==========================================
-.empty-state, .loading-state {
-    text-align: center;
-    padding: 3rem 1rem;
-    color: $text-muted;
-}
-
-.empty-icon {
-    width: 64px;
-    height: 64px;
-    background: #f1f5f9;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    margin: 0 auto 1rem;
-    color: #94a3b8;
-}
-
-.empty-state h3 { font-size: 1.1rem; font-weight: 600; margin: 0 0 0.5rem; color: $text-main; }
-.empty-state p { font-size: 0.875rem; margin: 0; }
-
-.spinner {
-    width: 40px;
-    height: 40px;
-    border: 3px solid #e2e8f0;
-    border-top-color: $primary;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin: 0 auto 1rem;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-
-// ==========================================
-// МОДАЛЬНОЕ ОКНО
-// ==========================================
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.4);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    z-index: 1030;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-}
-
-.modal-container {
-    background: white;
-    width: 100%;
-    max-width: 480px;
-    border-radius: 24px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    overflow: hidden;
-    animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1.5rem;
-    border-bottom: 1px solid $border;
-    background: #fafafa;
-
-    h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
-}
-
-.modal-close {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    border: none;
-    background: transparent;
-    color: $text-muted;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-
-    &:hover { background: #e2e8f0; color: $text-main; }
-}
-
-.modal-body { padding: 1.5rem; }
-
-.form-group { margin-bottom: 1.25rem; }
-.form-row { display: flex; gap: 1rem; }
-.flex-grow { flex: 1; }
-.flex-shrink { width: 110px; }
-
-.form-label {
-    display: block;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: $text-muted;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.5rem;
-}
-
-.form-input {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 1px solid $border;
-    border-radius: 12px;
-    background: #f8fafc;
-    font-size: 0.95rem;
-    color: $text-main;
-    transition: all 0.2s;
-    outline: none;
-
-    &:focus {
-        background: white;
-        border-color: $primary;
-        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-    }
-    &::placeholder { color: #94a3b8; }
-}
-
-// Селектор иконок
-.icon-selector-wrapper {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-}
-
-.icon-input { flex: 1; }
-
-.btn-select-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    border: 1px solid $border;
-    background: white;
-    color: $primary;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-
-    &:hover { background: #f1f5f9; border-color: $primary; }
-}
-
-.icon-preview {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 1.1rem;
-    flex-shrink: 0;
-    box-shadow: $shadow-sm;
-}
-
-// Выбор цвета
-.color-picker-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: #f8fafc;
-    border: 1px solid $border;
-    border-radius: 12px;
-    padding: 0.25rem;
-    height: 42px;
-}
-
-.color-input {
-    width: 34px;
-    height: 34px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    background: transparent;
-    padding: 0;
-}
-
-.color-hex {
-    font-size: 0.75rem;
-    font-family: monospace;
-    color: $text-muted;
-    text-transform: uppercase;
-}
-
-// Панель выбора иконок
-.icon-picker-panel {
-    background: #f8fafc;
-    border: 1px solid $border;
-    border-radius: 16px;
-    padding: 1rem;
-    margin-bottom: 1.5rem;
-    animation: fadeIn 0.2s ease;
-}
-
-.picker-search {
-    position: relative;
-    margin-bottom: 0.75rem;
-
-    i {
-        position: absolute;
-        left: 0.75rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #94a3b8;
-        font-size: 0.875rem;
-    }
-
-    input {
-        width: 100%;
-        padding: 0.6rem 0.75rem 0.6rem 2.25rem;
-        border: 1px solid $border;
-        border-radius: 10px;
-        background: white;
-        font-size: 0.875rem;
-        outline: none;
-
-        &:focus { border-color: $primary; }
-    }
-}
-
-.icon-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
-    gap: 0.5rem;
-    max-height: 180px;
-    overflow-y: auto;
-    padding-right: 4px;
-
-    &::-webkit-scrollbar { width: 4px; }
-    &::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-}
-
-.icon-grid-item {
-    aspect-ratio: 1;
-    border: 1px solid $border;
-    border-radius: 10px;
-    background: white;
-    color: $text-muted;
-    font-size: 1.1rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-
-    &:hover {
-        border-color: $primary;
-        color: $primary;
-        transform: scale(1.1);
-    }
-
-    &.is-active {
-        background: $primary;
-        border-color: $primary;
-        color: white;
-        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
-    }
-}
-
-// Футер модалки
-.modal-footer {
-    display: flex;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid $border;
-}
-
-.btn-secondary, .btn-primary {
-    flex: 1;
-    padding: 0.75rem;
-    border-radius: 12px;
-    font-weight: 600;
-    font-size: 0.9rem;
-    cursor: pointer;
-    border: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    transition: all 0.2s;
-}
-
-.btn-secondary {
-    background: #f1f5f9;
-    color: $text-main;
-    &:hover { background: #e2e8f0; }
-}
-
-.btn-primary {
-    background: $primary;
-    color: white;
-    &:hover:not(:disabled) { background: $primary-hover; }
-    &:disabled { opacity: 0.7; cursor: wait; }
-}
-
-.btn-spinner {
-    width: 16px;
-    height: 16px;
-    border: 2px solid rgba(255,255,255,0.3);
-    border-top-color: white;
-    border-radius: 50%;
-    animation: spin 0.6s linear infinite;
-}
-
-// ==========================================
-// АНИМАЦИИ
-// ==========================================
-.modal-fade-enter-active, .modal-fade-leave-active { transition: opacity 0.25s ease; }
-.modal-fade-enter-from, .modal-fade-leave-to { opacity: 0; }
-
-@keyframes modalSlideUp {
-    from { opacity: 0; transform: translateY(20px) scale(0.96); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.slide-down-enter-active, .slide-down-leave-active {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-}
-.slide-down-enter-from, .slide-down-leave-to {
-    opacity: 0;
-    max-height: 0;
-    margin-top: 0;
-}
-.slide-down-enter-to, .slide-down-leave-from {
-    opacity: 1;
-    max-height: 300px;
-    margin-top: 1rem; // Отступ от полей
-}
-
-.list-enter-active, .list-leave-active { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
-.list-enter-from, .list-leave-to { opacity: 0; transform: translateX(-20px); }
-.list-move { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
-
-// Адаптив
-@media (max-width: 480px) {
-    .form-row { flex-direction: column; gap: 1.25rem; }
-    .flex-shrink { width: 100%; }
-    .color-picker-wrapper { width: 100%; justify-content: flex-start; }
-}
+<style scoped>
+.tl-links-admin{margin:22px 0 28px;padding:22px;background:var(--tl-surface,#fff);border:1px solid var(--tl-border,#e5e9ef);border-radius:17px;color:var(--tl-text,#172033);box-shadow:var(--tl-shadow,0 8px 24px rgba(20,30,50,.04));overflow:visible}
+.tl-links-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:19px}.tl-links-head h2{font:800 20px Manrope,sans-serif;color:var(--tl-text);margin:6px 0}.tl-links-head p{font:12px/1.6 'DM Sans',sans-serif;color:var(--tl-muted);margin:0;max-width:620px}
+.tl-links-primary,.tl-links-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:10px 15px;border-radius:10px;font:700 11px 'DM Sans',sans-serif;cursor:pointer;transition:.18s}.tl-links-primary{border:1px solid var(--tl-accent);background:var(--tl-accent);color:#fff;white-space:nowrap}.tl-links-primary:hover{filter:brightness(1.07);transform:translateY(-1px)}.tl-links-primary:disabled{opacity:.55;cursor:wait;transform:none}.tl-links-secondary{border:1px solid var(--tl-border);background:var(--tl-input-bg,var(--tl-surface));color:var(--tl-text)}
+.tl-links-list{display:grid;gap:9px}.tl-link-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 14px;border:1px solid var(--tl-border);border-radius:13px;background:var(--tl-input-bg,var(--tl-surface));transition:border-color .2s,transform .2s,opacity .2s}.tl-link-card:hover{border-color:var(--tl-accent-border);transform:translateY(-1px)}.tl-link-card.is-inactive{opacity:.58}.tl-link-main{display:flex;align-items:center;gap:12px;min-width:0;flex:1}.tl-link-icon{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;color:#fff;font-size:18px;box-shadow:inset 0 1px 0 #ffffff35}.tl-link-copy{min-width:0;display:grid;gap:4px}.tl-link-copy strong{font:800 13px Manrope,sans-serif;color:var(--tl-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tl-link-copy a{font:11px 'DM Sans',sans-serif;color:var(--tl-muted);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tl-link-copy a:hover{color:var(--tl-accent)}
+.tl-link-switch{display:flex;align-items:center;gap:7px;flex:0 0 auto;cursor:pointer}.tl-link-switch input{position:absolute;opacity:0;width:1px;height:1px}.tl-link-switch>span{width:34px;height:19px;border-radius:30px;background:var(--tl-border);position:relative;transition:.2s}.tl-link-switch>span:after{content:'';position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.2s}.tl-link-switch input:checked+span{background:#18a878}.tl-link-switch input:checked+span:after{transform:translateX(15px)}.tl-link-switch small{font:700 9px 'DM Sans',sans-serif;color:var(--tl-muted);text-transform:uppercase;min-width:23px}
+.tl-link-actions{display:flex;align-items:center;gap:5px;padding-left:12px;border-left:1px solid var(--tl-border)}.tl-link-actions button{width:31px;height:31px;border:1px solid var(--tl-border);border-radius:8px;background:var(--tl-surface);color:var(--tl-muted);cursor:pointer;transition:.18s}.tl-link-actions button:hover:not(:disabled){border-color:var(--tl-accent-border);background:var(--tl-accent-soft);color:var(--tl-accent)}.tl-link-actions button:disabled{opacity:.3;cursor:not-allowed}.tl-link-actions button.is-danger:hover{border-color:#ef444455;background:#ef444415;color:#e05262}.tl-link-action-divider{width:1px;height:20px;background:var(--tl-border);margin:0 3px}
+.tl-links-state,.tl-links-empty{display:flex;align-items:center;justify-content:center;gap:10px;padding:34px 15px;color:var(--tl-muted);font:12px 'DM Sans',sans-serif}.tl-links-empty{flex-direction:column;text-align:center;gap:7px}.tl-links-empty>span{width:52px;height:52px;border-radius:16px;background:var(--tl-accent-soft);color:var(--tl-accent);display:grid;place-items:center;font-size:20px}.tl-links-empty strong{font:800 14px Manrope;color:var(--tl-text)}.tl-links-empty p{margin:0;font-size:11px}.tl-links-spinner{width:18px;height:18px;border:2px solid var(--tl-border);border-top-color:var(--tl-accent);border-radius:50%;animation:tl-link-spin .7s linear infinite}@keyframes tl-link-spin{to{transform:rotate(360deg)}}
+.tl-link-modal-backdrop{position:fixed;inset:0;z-index:1200;padding:18px;display:grid;place-items:center;background:rgba(9,15,28,.62);backdrop-filter:blur(7px)}.tl-link-modal{width:min(100%,520px);max-height:min(90vh,760px);overflow:auto;border:1px solid var(--tl-border);border-radius:19px;background:var(--tl-surface);color:var(--tl-text);box-shadow:0 28px 90px #0004}.tl-link-modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--tl-border);background:var(--tl-input-bg,var(--tl-surface))}.tl-link-modal-head h3{font:800 19px Manrope;margin:5px 0 0;color:var(--tl-text)}.tl-link-modal-head>button{width:33px;height:33px;border:1px solid var(--tl-border);border-radius:9px;background:var(--tl-surface);color:var(--tl-text);font-size:22px;cursor:pointer}.tl-link-modal-body{padding:21px 22px}.tl-link-field{display:grid;gap:7px;margin-bottom:15px;min-width:0}.tl-link-field>span{font:700 10px 'DM Sans',sans-serif;color:var(--tl-muted);text-transform:uppercase;letter-spacing:.06em}.tl-link-field input{width:100%;min-width:0;height:42px;padding:10px 12px;border:1px solid var(--tl-border);border-radius:9px;background:var(--tl-input-bg,var(--tl-surface));color:var(--tl-text);font:12px 'DM Sans',sans-serif;outline:none}.tl-link-field input:focus{border-color:var(--tl-accent);box-shadow:0 0 0 3px var(--tl-accent-soft)}.tl-link-field input::placeholder{color:var(--tl-muted);opacity:.7}.tl-link-form-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px}.tl-link-icon-input{display:flex;gap:6px;align-items:center}.tl-link-icon-input input{flex:1}.tl-link-icon-input button,.tl-link-icon-input>span{width:42px;height:42px;flex:0 0 42px;border:1px solid var(--tl-border);border-radius:9px;display:grid;place-items:center;background:var(--tl-surface);color:var(--tl-accent);cursor:pointer}.tl-link-icon-input>span{color:#fff;font-size:17px;cursor:default}.tl-link-color{height:42px;display:flex;align-items:center;gap:7px;padding:4px 8px;border:1px solid var(--tl-border);border-radius:9px;background:var(--tl-input-bg,var(--tl-surface))}.tl-link-color input{width:31px;height:31px;padding:0;border:0;background:transparent;cursor:pointer}.tl-link-color code{font:10px 'DM Sans',sans-serif;color:var(--tl-muted)}
+.tl-link-icon-picker{margin:0 0 15px;padding:12px;border:1px solid var(--tl-border);border-radius:12px;background:var(--tl-input-bg,var(--tl-surface))}.tl-link-icon-picker>input{width:100%;height:36px;margin-bottom:10px;padding:8px 10px;border:1px solid var(--tl-border);border-radius:8px;background:var(--tl-surface);color:var(--tl-text);font:11px 'DM Sans'}.tl-link-icon-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-height:160px;overflow:auto}.tl-link-icon-grid button{height:36px;border:1px solid var(--tl-border);border-radius:8px;background:var(--tl-surface);color:var(--tl-muted);cursor:pointer}.tl-link-icon-grid button:hover,.tl-link-icon-grid button.is-selected{border-color:var(--tl-accent);background:var(--tl-accent-soft);color:var(--tl-accent)}.tl-link-icon-picker>small{display:block;margin-top:8px;color:var(--tl-muted);font-size:9px}.tl-link-modal-actions{display:flex;gap:9px;margin-top:20px;padding-top:17px;border-top:1px solid var(--tl-border)}.tl-link-modal-actions>*{flex:1}.tl-links-notice{position:fixed;right:22px;bottom:22px;z-index:1300;padding:11px 15px;border:1px solid var(--tl-border);border-radius:10px;background:var(--tl-surface);color:var(--tl-text);box-shadow:0 10px 30px #0002;font:700 11px 'DM Sans'}
+.tl-link-modal-enter-active,.tl-link-modal-leave-active{transition:opacity .2s ease}.tl-link-modal-enter-active .tl-link-modal,.tl-link-modal-leave-active .tl-link-modal{transition:transform .2s ease}.tl-link-modal-enter-from,.tl-link-modal-leave-to{opacity:0}.tl-link-modal-enter-from .tl-link-modal,.tl-link-modal-leave-to .tl-link-modal{transform:translateY(12px) scale(.98)}
+@media(max-width:650px){.tl-links-admin{padding:16px;margin:17px 0}.tl-links-head{align-items:stretch;flex-direction:column}.tl-links-head>.tl-links-primary{width:100%}.tl-link-card{align-items:stretch;flex-direction:column}.tl-link-main{gap:9px}.tl-link-icon{width:39px;height:39px;flex-basis:39px}.tl-link-copy strong{font-size:12px}.tl-link-copy a{max-width:calc(100vw - 160px)}.tl-link-switch{gap:5px}.tl-link-actions{justify-content:flex-end;padding:10px 0 0;border-left:0;border-top:1px solid var(--tl-border)}.tl-link-form-row{grid-template-columns:1fr}.tl-link-color-field{max-width:160px}.tl-link-modal-head,.tl-link-modal-body{padding:17px}.tl-link-icon-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.tl-links-notice{left:12px;right:12px;bottom:12px;text-align:center}}
 </style>

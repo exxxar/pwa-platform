@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\Global\TapLinkController;
+use App\Http\Controllers\Admin\Global\TenantDomainController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -10,27 +13,46 @@ use Inertia\Inertia;
 
 Route::prefix('admin-panel')->group(function () {
 
+    // Страница входа
     Route::get('/login', function () {
-        Inertia::setRootView("app");
+        Inertia::setRootView('app');
+
+        if (Auth::guard('web')->check()) {
+            return redirect()->route('admin-panel.dashboard');
+        }
+
         return Inertia::render('Auth/Login');
     })->name('admin-panel.login');
 
-    // Публичные маршруты (без аутентификации)
-    Route::post('/login', [\App\Http\Controllers\Admin\Auth\LoginController::class, '__invoke'])
-        ->name('admin-panel.login');
+    // Обработка входа
+    Route::post('/login', [
+        \App\Http\Controllers\Admin\Auth\LoginController::class,
+        '__invoke'
+    ])->name('admin-panel.login.submit');
 
-    // Защищенные маршруты (требуют аутентификации)
-    Route::middleware(['auth:sanctum'])->group(function () {
+    // Защищённая часть глобальной админки
+    Route::middleware(['auth:web'])->group(function () {
 
         Route::get('/', function () {
+            $user = Auth::guard('web')->user();
 
-            $user = \Illuminate\Support\Facades\Auth::user();
+            Inertia::setRootView('app');
 
-            Inertia::setRootView("app");
-            return Inertia::render('Dashboard/Index', [
-
+            return Inertia::render('App', [
+                'user' => $user->load('roles.permissions'),
             ]);
         })->name('admin-panel.dashboard');
+
+        Route::prefix('tenant-domains')
+            ->name('admin.tenant-domains.')
+            ->group(function () {
+                Route::get('/', [TenantDomainController::class, 'index'])->name('index');
+                Route::post('/', [TenantDomainController::class, 'store'])->name('store');
+                Route::put('/{tenantDomain}', [TenantDomainController::class, 'update'])->name('update');
+                Route::patch('/{tenantDomain}/primary', [TenantDomainController::class, 'setPrimary'])->name('primary');
+                Route::delete('/{tenantDomain}', [TenantDomainController::class, 'destroy'])->name('destroy');
+            });
+
 
         Route::get('/user', function (Request $request) {
             $user = $request->user();
@@ -69,6 +91,32 @@ Route::prefix('admin-panel')->group(function () {
 
             Route::patch('/{tenant}/update-balance', [\App\Http\Controllers\Admin\Global\TenantController::class, 'updateBalance'])
                 ->name('admin-panel.tenants.update-balance');
+
+
+            Route::prefix('/{tenant}/taplink')
+                ->middleware(['auth:sanctum'])
+                ->name('admin.tenants.taplink.')
+                ->group(function () {
+                    Route::get('/config', [TapLinkController::class, 'config'])
+                        ->name('config');
+                    Route::put('/config', [TapLinkController::class, 'updateConfig'])
+                        ->name('config.update');
+                    Route::post('/media', [TapLinkController::class, 'uploadMedia'])
+                        ->name('media');
+                    Route::get('/links', [TapLinkController::class, 'index'])
+                        ->name('links.index');
+                    Route::post('/links', [TapLinkController::class, 'store'])
+                        ->name('links.store');
+                    Route::put('/links/{taplink}', [TapLinkController::class, 'update'])
+                        ->name('links.update');
+                    Route::delete('/links/{taplink}', [TapLinkController::class, 'destroy'])
+                        ->name('links.destroy');
+                    Route::post('/links/{taplink}/move', [TapLinkController::class, 'move'])
+                        ->name('links.move');
+                    Route::get('/analytics', [TapLinkController::class, 'analytics'])
+                        ->name('analytics');
+                });
+
         });
 
         // --- Глобальные админы ---
@@ -124,6 +172,7 @@ Route::prefix('admin-panel')->group(function () {
             Route::delete('/{permission}', [\App\Http\Controllers\Admin\Global\PermissionController::class, 'destroy'])
                 ->name('admin-panel.permissions.destroy');
         });
+
 
         // --- Системные настройки ---
         Route::prefix('settings')->group(function () {

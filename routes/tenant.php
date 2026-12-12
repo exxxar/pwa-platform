@@ -74,9 +74,6 @@ function routes()
 {
 
 
-
-
-
     Route::get('/widget-chat.js', function () {
         $path = public_path('widget-chat.js');
 
@@ -101,12 +98,11 @@ function routes()
         ]);
     })->middleware('throttle:60,1');
 
-    Route::get('/', function (Request $request) {
-        $agent = new Agent();
-        if ($agent->isMobile()) {
-            return redirect('/pwa', 301);
-        }
 
+    Route::get('/', [TenantTapLinkController::class, 'landing'])
+        ->name('home');
+
+    Route::get('/landing-2', function (Request $request) {
         $tenant = $request->tenant;
 
         Session::put("tenant", $tenant->toArray());
@@ -118,7 +114,7 @@ function routes()
             'tenant' => $tenant,
             'tenant_user' => $tenantUser
         ]);
-    })->name("home");
+    })->name("home-2");
 
     Route::get('/taplink', [TenantTapLinkController::class, 'index']);
     Route::get('/auth/login', [TenantAuthController::class, 'loginPage']);
@@ -179,6 +175,56 @@ function routes()
     });
 
 
+    Route::prefix('tap-links')->group(function () {
+        // Получение конфигурации страницы
+        Route::get('/config', [
+            TenantTapLinkController::class,
+            'getConfig'
+        ]);
+        // Сохранение конфигурации страницы
+        Route::put('/config', [
+            TenantTapLinkController::class,
+            'saveConfig'
+        ]);
+        // Загрузка изображений и медиа
+        Route::post('/media', [
+            TenantTapLinkController::class,
+            'uploadMedia'
+        ]);
+        // Получение списка кнопок
+        Route::get('/', [
+            TenantTapLinkController::class,
+            'adminIndex'
+        ]);
+
+        Route::post('/track', [TenantTapLinkController::class, 'trackEvent'])
+            ->middleware('throttle:120,1')->name('taplink.track');
+
+// routes/web.php — inside your existing tenant-authenticated admin route group:
+        Route::get('/analytics', [TenantTapLinkController::class, 'analytics'])
+            ->name('tap-links.analytics');
+        // Создание кнопки
+        Route::post('/', [
+            TenantTapLinkController::class,
+            'store'
+        ]);
+        // Обновление кнопки
+        Route::put('/{taplink}', [
+            TenantTapLinkController::class,
+            'update'
+        ])->whereNumber('taplink');
+        // Удаление кнопки
+        Route::delete('/{taplink}', [
+            TenantTapLinkController::class,
+            'destroy'
+        ])->whereNumber('taplink');
+        // Изменение порядка кнопок
+        Route::post('/{taplink}/move', [
+            TenantTapLinkController::class,
+            'move'
+        ])->whereNumber('taplink');
+    });
+
     Route::prefix('admin')->group(function () {
         Route::put('/users/{id}/roles', [UsersController::class, 'updateRoles']);
         Route::post('/deliverymen/{id}/assign-shops', [DeliverymanController::class, 'assignShopsToDeliveryman']);
@@ -196,7 +242,6 @@ function routes()
 
         // 🆕 Генерация платежной ссылки для доставки
         Route::post('/shops/{id}/payment-link', [DeliverymanController::class, 'generateShopPaymentLink']);
-
 
 
         Route::get('/settings', [DeliverymanController::class, 'getSettings']);
@@ -244,11 +289,11 @@ function routes()
     Route::prefix('admin')->group(function () {
 
         Route::prefix('promotions')->name('admin.promotions.')->group(function () {
-            Route::get('/',        [AdController::class, 'index'])->name('index');
-            Route::post('/',       [AdController::class, 'store'])->name('store');
-            Route::patch('/{ad}',  [AdController::class, 'update'])->name('update');
+            Route::get('/', [AdController::class, 'index'])->name('index');
+            Route::post('/', [AdController::class, 'store'])->name('store');
+            Route::patch('/{ad}', [AdController::class, 'update'])->name('update');
             Route::delete('/{ad}', [AdController::class, 'destroy'])->name('destroy');
-            Route::post('/reorder',[AdController::class, 'reorder'])->name('reorder');
+            Route::post('/reorder', [AdController::class, 'reorder'])->name('reorder');
         });
 
         Route::post('/upload-image', [\App\Http\Controllers\Admin\Global\MediaController::class, 'uploadImage'])
@@ -677,9 +722,49 @@ function routes()
         });
 }
 
+// Основная схема: {slug}.mypwa.ru и подключенные кастомные домены.
 Route::middleware(['tenant'])->group(function () {
     routes();
 });
+
+// Альтернативная схема: mypwa.ru/t/{slug}/...
+// Отдельный префикс имен не перезаписывает имена существующих маршрутов
+// и не ломает генерацию ссылок для поддоменной схемы.
+Route::prefix('t/{tenant}')
+    ->as('path_tenant.')
+    ->middleware(['tenant'])
+    ->group(function () {
+        routes();
+
+        // Эти маршруты объявлены вне основной группы routes(), поэтому
+        // регистрируем их отдельно и для path-based tenancy.
+        Route::get('/auth/vk/redirect', [TenantSocialAuthController::class, 'redirect']);
+        Route::get('/auth/vk/callback', [TenantSocialAuthController::class, 'callback']);
+
+        Route::post('/auth/login', [TenantAuthController::class, 'login']);
+        Route::post('/auth/logout', [TenantAuthController::class, 'logout']);
+        Route::get('/me', [TenantAuthController::class, 'me']);
+
+        Route::get('/confirm-password', [TenantPasswordController::class, 'confirmPasswordPage'])
+            ->middleware('tenant.access');
+        Route::get('/forgot-password', [TenantPasswordController::class, 'forgotPasswordPage']);
+        Route::get('/reset-password/{token}', [TenantPasswordController::class, 'resetPasswordPage']);
+        Route::get('/verify-email', [TenantEmailVerificationController::class, 'verifyEmailPage'])
+            ->middleware('tenant.access');
+
+        Route::post('/confirm-password', [TenantPasswordController::class, 'confirmPassword'])
+            ->middleware('tenant.access');
+        Route::post('/forgot-password', [TenantPasswordController::class, 'sendResetLink']);
+        Route::post('/reset-password', [TenantPasswordController::class, 'resetPassword']);
+        Route::post('/email/resend', [TenantEmailVerificationController::class, 'resend'])
+            ->middleware('tenant.access');
+        Route::get('/email/verify/{id}/{hash}', [TenantEmailVerificationController::class, 'verify'])
+            ->middleware('tenant.access');
+
+        Route::get('/m', function (Request $request) {
+            return redirect('/t/' . $request->route('tenant') . '/pwa', 301);
+        });
+    });
 
 Route::get("/m", function () {
     return redirect('/pwa', 301);

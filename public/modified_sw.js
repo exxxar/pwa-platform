@@ -2,19 +2,34 @@
 // Кэш-версия. Меняй при каждом обновлении!
 // ==========================================
 
-const CACHE_VERSION = '___MY_PROJECT_VERSION___'
-const STATIC_CACHE = `static-${CACHE_VERSION}`;
-const DYNAMIC_CACHE = `dynamic-${CACHE_VERSION}`;
-const IMAGE_CACHE = `images-${CACHE_VERSION}`;
+const CACHE_VERSION = '___MY_PROJECT_VERSION___';
+
+// Для адреса mypwa.ru/t/{slug} Service Worker получает отдельное пространство
+// кэша каждого тенанта. На поддоменах кэш также остаётся изолирован по origin.
+const SW_PATH_PARTS = self.location.pathname.split('/').filter(Boolean);
+const PATH_TENANT_SLUG = SW_PATH_PARTS[0] === 't' ? (SW_PATH_PARTS[1] || '') : '';
+const TENANT_BASE_PATH = PATH_TENANT_SLUG ? `/t/${PATH_TENANT_SLUG}` : '';
+const CACHE_NAMESPACE = PATH_TENANT_SLUG ? `tenant-${PATH_TENANT_SLUG}-` : 'default-';
+
+const STATIC_CACHE = `${CACHE_NAMESPACE}static-${CACHE_VERSION}`;
+const DYNAMIC_CACHE = `${CACHE_NAMESPACE}dynamic-${CACHE_VERSION}`;
+const IMAGE_CACHE = `${CACHE_NAMESPACE}images-${CACHE_VERSION}`;
+
+// Добавляет префикс тенанта только для path-based адреса.
+function tenantPath(path) {
+    if (!TENANT_BASE_PATH) return path;
+    if (/^(https?:)?\/\//i.test(path)) return path;
+    if (path === TENANT_BASE_PATH || path.startsWith(`${TENANT_BASE_PATH}/`)) return path;
+    return `${TENANT_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}`;
+}
 
 // ==========================================
 // Что кэшируем сразу при установке (App Shell)
 // ==========================================
 const PRECACHE_URLS = [
-    'pwa-lazy.jpg',
-    '/pwa/',                          // index.html (точка входа Vue)
-    '/offline.html',                  // fallback при оффлайне
-    // Пути к критичной статике добавятся автоматически через manifest
+    '/pwa-lazy.jpg',
+    tenantPath('/pwa/'),               // точка входа Vue конкретного тенанта
+    '/offline.html',                   // общий fallback при оффлайне
 ];
 
 // ==========================================
@@ -38,12 +53,8 @@ self.addEventListener('install', event => {
 // ==========================================
 async function preloadManifestImages() {
     try {
-        // Определяем tenant из URL (адаптируйте под вашу структуру)
-        const pathParts = self.location.pathname.split('/');
-        const tenantSlug = pathParts[2] || 'default'; // /pwa/{tenant}/sw.js
-
-        // Загружаем манифест
-        const manifestUrl = `/manifest.json`;
+        // Манифест должен загружаться из пространства текущего тенанта.
+        const manifestUrl = tenantPath('/manifest.json');
         const response = await fetch(manifestUrl, {
             cache: 'no-cache'
         });
@@ -123,7 +134,7 @@ self.addEventListener('activate', (event) => {
             .then((cacheNames) => {
                 return Promise.all(
                     cacheNames
-                        .filter((name) => !currentCaches.includes(name))
+                        .filter((name) => name.startsWith(CACHE_NAMESPACE) && !currentCaches.includes(name))
                         .map((name) => caches.delete(name))
                 );
             })
@@ -179,8 +190,11 @@ self.addEventListener('fetch', (event) => {
     // 3. API запросы — network-first с fallback на кэш
     //    (чтобы приложение работало оффлайн)
     // --------------------------------------
-    if (url.pathname.startsWith('/api/') ||
-        url.pathname.startsWith('/pwa/api/')) {
+    const tenantApiPrefix = tenantPath('/api/');
+    const tenantPwaApiPrefix = tenantPath('/pwa/api/');
+    if (url.pathname.startsWith(tenantApiPrefix) ||
+        url.pathname.startsWith(tenantPwaApiPrefix) ||
+        (!TENANT_BASE_PATH && (url.pathname.startsWith('/api/') || url.pathname.startsWith('/pwa/api/')))) {
         event.respondWith(networkFirst(request, DYNAMIC_CACHE));
         return;
     }
@@ -190,7 +204,8 @@ self.addEventListener('fetch', (event) => {
     //    Показываем кэш сразу, а в фоне обновляем
     // --------------------------------------
     if (request.destination === 'document' ||
-        url.pathname.startsWith('/pwa')) {
+        url.pathname.startsWith(tenantPath('/pwa')) ||
+        (!TENANT_BASE_PATH && url.pathname.startsWith('/pwa'))) {
         event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
         return;
     }
@@ -279,7 +294,8 @@ async function offlineFallback(request) {
         if (offlinePage) return offlinePage;
     }
     // Для API возвращаем пустой JSON
-    if (request.url.includes('/api/')) {
+    const requestPath = new URL(request.url).pathname;
+    if (requestPath.includes('/api/')) {
         return new Response(JSON.stringify({ offline: true }), {
             headers: { 'Content-Type': 'application/json' }
         });
@@ -317,7 +333,7 @@ self.addEventListener('push', (event) => {
         icon: data.icon,
         badge: data.badge || data.icon,
         vibrate: [100, 50, 100],
-        data: { url: data.url || '/pwa/#/menu' },
+        data: { url: tenantPath(data.url || '/pwa/#/menu') },
         actions: data.actions || []
     };
 
@@ -331,7 +347,7 @@ self.addEventListener('push', (event) => {
         type: 'PUSH_RECEIVED',
         title: data.title ||'Заголовок',
         body: data.body || '',
-        url: data.url || '/',
+        url: tenantPath(data.url || '/'),
         notificationType: data.notificationType || 'success'
     });
     console.log('[SW] Сообщение отправлено');
@@ -343,7 +359,7 @@ self.addEventListener('notificationclick', (event) => {
     event.notification.close();
 
     // Берем URL из данных уведомления или дефолтный
-    const urlToOpen = event.notification.data?.url || '/pwa/#/';
+    const urlToOpen = tenantPath(event.notification.data?.url || '/pwa/#/');
 
     event.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true })

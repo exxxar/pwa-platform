@@ -15,6 +15,6 @@ class LogoutController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(['message' => 'Успешный выход из системы']);
+        return redirect()->route('admin-panel.login');
     }
 }

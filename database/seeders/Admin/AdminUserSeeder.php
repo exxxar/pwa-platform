@@ -2,8 +2,9 @@
 
 namespace Database\Seeders\Admin;
 
+use App\Models\Admin\Role;
 use App\Models\Admin\User;
-use App\Models\Role;
+
 use Illuminate\Database\Seeder;
 
 class AdminUserSeeder extends Seeder

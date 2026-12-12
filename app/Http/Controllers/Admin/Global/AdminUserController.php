@@ -24,7 +24,7 @@ class AdminUserController extends Controller
      */
     public function index(Request $request)
     {
-        $this->authorize('viewAny', User::class);
+
 
         $filters = $request->only(['search']);
         $perPage = $request->input('per_page', 15);
@@ -39,7 +39,7 @@ class AdminUserController extends Controller
      */
     public function store(StoreAdminUserRequest $request)
     {
-        $this->authorize('create', User::class);
+
 
         $admin = $this->adminUserService->createAdmin($request->validated());
 
@@ -53,7 +53,7 @@ class AdminUserController extends Controller
      */
     public function show(User $user)
     {
-        $this->authorize('view', $user);
+
 
         $user->load('roles.permissions');
 
@@ -65,7 +65,7 @@ class AdminUserController extends Controller
      */
     public function update(UpdateAdminUserRequest $request, User $user)
     {
-        $this->authorize('update', $user);
+
 
         $admin = $this->adminUserService->updateAdmin($user, $request->validated());
 
@@ -77,7 +77,7 @@ class AdminUserController extends Controller
      */
     public function destroy(User $user)
     {
-        $this->authorize('delete', $user);
+
 
         $this->adminUserService->deleteAdmin($user);
 

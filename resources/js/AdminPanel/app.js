@@ -3,40 +3,25 @@ import { createInertiaApp } from '@inertiajs/vue3'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 import { createPinia } from 'pinia'
 
-// 🆕 1. Импортируем наши Layout-ы
-import AuthLayout from './Layouts/AuthLayout.vue'
-import AdminLayout from './Layouts/AdminLayout.vue'
+import router from './router'
 
 const appName = import.meta.env.VITE_APP_NAME || 'Админ-панель'
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
-
-    // 🆕 2. Модифицируем resolve, чтобы автоматически назначать Layout
-    resolve: (name) => {
-        return resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')).then((module) => {
-            const page = module.default
-
-            // Если это страница логина, используем AuthLayout
-            if (name === 'Auth/Login') {
-                page.layout = AuthLayout
-            } else {
-                // Для всех остальных страниц (дашборд, тенанты, пользователи и т.д.) используем AdminLayout
-                page.layout = AdminLayout
-            }
-
-            return page
-        })
-    },
-
+    title: (title) => `${appName}`,
+    resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
-        const app = createApp({ render: () => h(App, props) })
-            .use(plugin)
-            .use(createPinia())
+        const app = createApp({ render: () => h(App, props) });
 
-        app.mount(el)
+        // 1. Сначала создаем и подключаем Pinia (до всех остальных плагинов)
+        const pinia = createPinia();
+        app.use(pinia);
+
+        app.use(plugin)
+            .use(router);
+
+        return app.mount(el);
     },
-    progress: {
-        color: '#667eea',
-    },
-})
+
+});
+
