@@ -1,221 +1,280 @@
+
 import { defineStore } from 'pinia';
 import axios from 'axios';
 
 const BASE = '/tenant';
 
+function createDefaultConfig() {
+    return {
+        profile: {
+            title: '',
+            subtitle: '',
+            description: '',
+            logo: '',
+        },
+        style: {
+            themeSchemeId: 'default',
+            accentColor: '#6257e8',
+            defaultThemeMode: 'light',
+            pageBackgroundMode: 'theme',
+            pageBackgroundColor: '#f4f6f8',
+            pageBackgroundColor2: '#dbeafe',
+            pageBackgroundAngle: 135,
+            pageBackgroundOpacity: 35,
+            pageBackgroundPosition: 'center',
+            pageBackgroundImage: '',
+            backgroundAnimation: 'none',
+            coverMode: 'preset',
+            coverPreset: 'aurora',
+            backgroundImage: '',
+            coverCss: '',
+            buttonLayout: 'grid',
+        },
+        buttons: [],
+        contacts: {
+            telegram: '',
+            vk: '',
+            instagram: '',
+            phone: '',
+            email: '',
+            address: '',
+        },
+        blocks: [],
+        published: false,
+        quickButtonMode: 'template',
+    };
+}
+
+function mergeConfig(saved = {}) {
+    const defaults = createDefaultConfig();
+
+    return {
+        ...defaults,
+        ...saved,
+
+        profile: {
+            ...defaults.profile,
+            ...(saved.profile || {}),
+        },
+
+        style: {
+            ...defaults.style,
+            ...(saved.style || {}),
+        },
+
+        contacts: {
+            ...defaults.contacts,
+            ...(saved.contacts || {}),
+        },
+
+        buttons: Array.isArray(saved.buttons) ? saved.buttons : [],
+        blocks: Array.isArray(saved.blocks) ? saved.blocks : [],
+    };
+}
+
 export const useTaplinkStore = defineStore('taplink', {
-    // ==========================================
-    // STATE
-    // ==========================================
     state: () => ({
-        // Данные
+        config: createDefaultConfig(),
+
         profile: null,
         links: [],
         currentSlug: null,
 
-        // Состояние загрузки
         isLoading: false,
+        isSaving: false,
+        saving: false,
         isHydrated: false,
 
-        // Ошибки
         lastError: null,
-
-        // Время последней синхронизации
         lastSyncAt: null,
     }),
 
-    // ==========================================
-    // GETTERS
-    // ==========================================
     getters: {
-        /**
-         * Профиль
-         */
         getProfile: (state) => state.profile,
-
-        /**
-         * Ссылки
-         */
         getLinks: (state) => state.links || [],
 
-        /**
-         * Активные ссылки (не скрытые)
-         */
-        activeLinks: (state) => {
-            return (state.links || []).filter(link => link.is_active !== false);
-        },
+        activeLinks: (state) =>
+            (state.links || []).filter(link => link.is_active !== false),
 
-        /**
-         * Имя профиля
-         */
         profileName: (state) => state.profile?.name || '',
-
-        /**
-         * Описание профиля
-         */
         profileDescription: (state) => state.profile?.description || '',
-
-        /**
-         * Аватар профиля
-         */
         profileAvatar: (state) => state.profile?.avatar || null,
 
-        /**
-         * Цвет темы
-         */
-        themeColor: (state) => state.profile?.theme_color || '#ff8a00',
+        themeColor: (state) =>
+            state.config?.style?.accentColor || '#ff8a00',
 
-        /**
-         * Градиентный фон
-         */
-        gradientBackground: (state) => {
-            const color = state.profile?.theme_color || '#ff8a00';
-            const darkerColor = adjustColor(color, -40);
-            return `linear-gradient(135deg, ${color} 0%, ${darkerColor} 100%)`;
-        },
+        socialLinks: (state) =>
+            (state.links || []).filter(link => link.is_social),
 
-        /**
-         * Соцсети (отдельно от ссылок)
-         */
-        socialLinks: (state) => {
-            return (state.links || []).filter(link => link.is_social);
-        },
+        mainLinks: (state) =>
+            (state.links || []).filter(link => !link.is_social),
 
-        /**
-         * Основные ссылки (не соцсети)
-         */
-        mainLinks: (state) => {
-            return (state.links || []).filter(link => !link.is_social);
-        },
-
-        /**
-         * Количество ссылок
-         */
         linksCount: (state) => state.links?.length || 0,
 
-        /**
-         * Проверка, загружен ли taplink
-         */
-        isLoaded: (state) => state.isHydrated && state.profile !== null,
+        isLoaded: (state) => state.isHydrated,
     },
 
-    // ==========================================
-    // ACTIONS
-    // ==========================================
     actions: {
-        /**
-         * Загрузка данных taplink
-         */
-        async loadTaplink(slug) {
-            if (!slug) {
-                throw new Error('Не указан slug taplink');
-            }
+        // Инициализация из props Vue-компонента
+        setInitial(taplink = {}, tapLinks = []) {
+            const savedConfig =
+                taplink?.settings?.taplink ||
+                taplink?.taplink ||
+                taplink?.config ||
+                {};
 
+            this.config = mergeConfig(savedConfig);
+
+            this.profile = taplink || null;
+            this.links = Array.isArray(tapLinks) ? tapLinks : [];
+
+            this.isHydrated = true;
+        },
+
+        // Загрузка настроек с сервера
+        async load() {
             this.isLoading = true;
             this.lastError = null;
-            this.currentSlug = slug;
 
             try {
-                const response = await axios.get(`${BASE}/${slug}/taplink`);
-                const data = response.data;
+                const response = await axios.get(`${BASE}/taplink/config`);
 
-                this.profile = data.tenant || data.profile || null;
-                this.links = data.links || [];
+                const data = response.data || {};
+
+                this.config = mergeConfig(data.config || {});
                 this.isHydrated = true;
                 this.lastSyncAt = new Date();
 
-                // Сохраняем в localStorage для быстрого доступа
-                localStorage.setItem(`taplink_${slug}`, JSON.stringify({
-                    profile: this.profile,
-                    links: this.links,
-                    savedAt: Date.now(),
-                }));
+                return this.config;
+            } catch (error) {
+                this.lastError =
+                    error.response?.data?.message ||
+                    'Не удалось загрузить настройки TapLink';
 
-                return data;
-            } catch (err) {
-                console.error('[Taplink Store] Ошибка загрузки:', err);
-                this.lastError = err.response?.data?.message || 'Не удалось загрузить данные';
+                console.error('[TapLink] Ошибка загрузки:', error);
 
-                // Fallback: пробуем загрузить из localStorage
-                const cached = localStorage.getItem(`taplink_${slug}`);
-                if (cached) {
-                    try {
-                        const parsed = JSON.parse(cached);
-                        // Используем кеш только если он не старше 1 часа
-                        if (Date.now() - parsed.savedAt < 3600000) {
-                            this.profile = parsed.profile;
-                            this.links = parsed.links;
-                            this.isHydrated = true;
-                        }
-                    } catch {
-                        // Игнорируем ошибки парсинга
-                    }
-                }
-
-                throw err;
+                throw error;
             } finally {
                 this.isLoading = false;
             }
         },
 
-        /**
-         * Поделиться профилем (нативный шеринг)
-         */
-        async shareProfile() {
+        // Сохранение настроек лендинга
+        async save() {
+            if (this.isSaving) return false;
+
+            this.isSaving = true;
+            this.saving = true;
+            this.lastError = null;
+
+            try {
+                const payload = {
+                    config: JSON.parse(JSON.stringify(this.config)),
+                };
+
+                const response = await axios.post(
+                    `${BASE}/taplink/config`,
+                    payload,
+                    {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                        },
+                    }
+                );
+
+                if (!response.data?.success) {
+                    throw new Error(
+                        response.data?.message || 'Не удалось сохранить настройки'
+                    );
+                }
+
+                // Синхронизируем состояние с ответом сервера
+                if (response.data.config) {
+                    this.config = mergeConfig(response.data.config);
+                }
+
+                this.lastSyncAt = new Date();
+
+                return response.data;
+            } catch (error) {
+                this.lastError =
+                    error.response?.data?.message ||
+                    error.message ||
+                    'Ошибка сохранения настроек TapLink';
+
+                console.error('[TapLink] Ошибка сохранения:', error);
+
+                throw error;
+            } finally {
+                this.isSaving = false;
+                this.saving = false;
+            }
+        },
+
+        // Загрузка публичных данных
+        async loadTaplink(slug) {
+            if (!slug) {
+                throw new Error('Не указан slug TapLink');
+            }
+
+            this.isLoading = true;
+            this.currentSlug = slug;
+
+            try {
+                const response = await axios.get(`${BASE}/${slug}/taplink`);
+                const data = response.data || {};
+
+                this.profile = data.tenant || data.profile || null;
+                this.links = data.links || [];
+
+                if (data.config) {
+                    this.config = mergeConfig(data.config);
+                }
+
+                this.isHydrated = true;
+                this.lastSyncAt = new Date();
+
+                return data;
+            } catch (error) {
+                this.lastError =
+                    error.response?.data?.message ||
+                    'Не удалось загрузить данные TapLink';
+
+                throw error;
+            } finally {
+                this.isLoading = false;
+            }
+        },
+
+        shareProfile() {
             if (!navigator.share) {
                 throw new Error('Web Share API не поддерживается');
             }
 
-            try {
-                await navigator.share({
-                    title: this.profile?.name || 'TapLink',
-                    text: this.profile?.description || '',
-                    url: window.location.href,
-                });
-                return true;
-            } catch (err) {
-                if (err.name !== 'AbortError') {
-                    console.error('[Taplink Store] Ошибка шеринга:', err);
-                }
-                throw err;
-            }
+            return navigator.share({
+                title: this.profile?.name || 'TapLink',
+                text: this.profile?.description || '',
+                url: window.location.href,
+            });
         },
 
-        /**
-         * Копирование ссылки в буфер обмена
-         */
         async copyLink() {
-            try {
-                await navigator.clipboard.writeText(window.location.href);
-                return true;
-            } catch (err) {
-                console.error('[Taplink Store] Ошибка копирования:', err);
-                throw err;
-            }
+            await navigator.clipboard.writeText(window.location.href);
+            return true;
         },
 
-        /**
-         * Сброс состояния
-         */
         $reset() {
+            this.config = createDefaultConfig();
             this.profile = null;
             this.links = [];
             this.currentSlug = null;
             this.isLoading = false;
+            this.isSaving = false;
+            this.saving = false;
             this.isHydrated = false;
             this.lastError = null;
             this.lastSyncAt = null;
         },
     },
 });
-
-/**
- * Вспомогательная функция для затемнения/осветления цвета
- */
-function adjustColor(color, amount) {
-    return '#' + color.replace(/^#/, '').replace(/../g, (c) => {
-        const value = parseInt(c, 16);
-        const adjusted = Math.min(255, Math.max(0, value + amount));
-        return ('0' + adjusted.toString(16)).substr(-2);
-    });
-}
