@@ -59,7 +59,15 @@ class TenantTapLinkController extends Controller
     {
         $tenant = $this->getCurrentTenant();
 
+        // Поддерживаем оба формата:
+        // { config: { profile: ..., style: ... } }
+        // { profile: ..., style: ... }
+
         $config = $request->input('config');
+
+        if (!is_array($config)) {
+            $config = $request->all();
+        }
 
         if (!is_array($config) || empty($config)) {
             return response()->json([
@@ -78,7 +86,9 @@ class TenantTapLinkController extends Controller
             $settings = [];
         }
 
-        data_set($settings, 'taplink', $config);
+        // Обновляем только настройки TapLink,
+        // сохраняя SEO и остальные параметры тенанта.
+        $settings['taplink'] = $config;
 
         $tenant->settings = $settings;
         $tenant->save();

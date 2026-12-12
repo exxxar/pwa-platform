@@ -6,6 +6,7 @@ const BASE = '/tenant';
 
 function createDefaultConfig() {
     return {
+
         profile: {
             title: '',
             subtitle: '',
@@ -76,6 +77,7 @@ export const useTaplinkStore = defineStore('taplink', {
     state: () => ({
         config: createDefaultConfig(),
 
+
         profile: null,
         links: [],
         currentSlug: null,
@@ -115,6 +117,38 @@ export const useTaplinkStore = defineStore('taplink', {
     },
 
     actions: {
+        async save() {
+            this.isSaving = true;
+            this.lastError = null;
+
+            try {
+                const response = await axios.post(
+                    '/tenant/taplink/config',
+                    {
+                        config: this.config
+                    }
+                );
+
+                if (response.data?.success) {
+                    this.lastSyncAt = new Date().toISOString();
+                    return true;
+                }
+
+                throw new Error(
+                    response.data?.message || 'Не удалось сохранить настройки'
+                );
+            } catch (error) {
+                this.lastError =
+                    error.response?.data?.message ||
+                    error.message ||
+                    'Ошибка сохранения настроек';
+
+                console.error('TapLink save error:', error);
+                return false;
+            } finally {
+                this.isSaving = false;
+            }
+        },
         // Инициализация из props Vue-компонента
         setInitial(taplink = {}, tapLinks = []) {
             const savedConfig =
@@ -159,58 +193,7 @@ export const useTaplinkStore = defineStore('taplink', {
             }
         },
 
-        // Сохранение настроек лендинга
-        async save() {
-            if (this.isSaving) return false;
 
-            this.isSaving = true;
-            this.saving = true;
-            this.lastError = null;
-
-            try {
-                const payload = {
-                    config: JSON.parse(JSON.stringify(this.config)),
-                };
-
-                const response = await axios.post(
-                    `${BASE}/taplink/config`,
-                    payload,
-                    {
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                        },
-                    }
-                );
-
-                if (!response.data?.success) {
-                    throw new Error(
-                        response.data?.message || 'Не удалось сохранить настройки'
-                    );
-                }
-
-                // Синхронизируем состояние с ответом сервера
-                if (response.data.config) {
-                    this.config = mergeConfig(response.data.config);
-                }
-
-                this.lastSyncAt = new Date();
-
-                return response.data;
-            } catch (error) {
-                this.lastError =
-                    error.response?.data?.message ||
-                    error.message ||
-                    'Ошибка сохранения настроек TapLink';
-
-                console.error('[TapLink] Ошибка сохранения:', error);
-
-                throw error;
-            } finally {
-                this.isSaving = false;
-                this.saving = false;
-            }
-        },
 
         // Загрузка публичных данных
         async loadTaplink(slug) {
