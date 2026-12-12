@@ -34,7 +34,7 @@ class TenantTapLinkController extends Controller
 
         Inertia::setRootView("mobile");
 
-        return Inertia::render('TapLink', [
+        return Inertia::render('TapLinkLandings', [
             'tenant' => $tenant,
             'tenant_user' => $user
         ]);
