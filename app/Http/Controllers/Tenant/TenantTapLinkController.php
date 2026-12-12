@@ -60,14 +60,25 @@ class TenantTapLinkController extends Controller
     {
         $tenant = $this->getCurrentTenant();
 
-        // Поддерживаем оба формата запроса:
-        // { config: {...} }
-        // { profile: {...}, style: {...}, ... }
+        // Получаем весь JSON-запрос
+        $payload = $request->json()->all();
 
-        $config = $request->input('config');
+        if (empty($payload)) {
+            $payload = $request->except('_token');
+        }
 
-        if (!is_array($config)) {
-            $config = $request->except('_token');
+        // Поддержка двух форматов:
+        // 1. { profile: ..., buttons: ..., config: ... }
+        // 2. { config: { profile: ..., buttons: ..., style: ... } }
+
+        if (
+            !array_key_exists('profile', $payload) &&
+            isset($payload['config']) &&
+            is_array($payload['config'])
+        ) {
+            $config = $payload['config'];
+        } else {
+            $config = $payload;
         }
 
         if (empty($config) || !is_array($config)) {
@@ -77,7 +88,7 @@ class TenantTapLinkController extends Controller
             ], 422);
         }
 
-        // Получаем существующие метаданные тенанта
+        // Получаем существующие настройки
         $meta = $tenant->meta ?? [];
 
         if (is_string($meta)) {
@@ -88,10 +99,9 @@ class TenantTapLinkController extends Controller
             $meta = [];
         }
 
-        // Обновляем только TapLink, не затрагивая SEO и другие настройки
+        // Сохраняем всю конфигурацию TapLink
         $meta['taplink'] = $config;
 
-        // Сохраняем в реальную колонку БД
         $tenant->meta = $meta;
         $tenant->save();
 
@@ -101,6 +111,95 @@ class TenantTapLinkController extends Controller
             'config' => $config,
         ]);
     }
+
+
+    public function updateConfig(Request $request)
+    {
+        $tenant = $this->editorTenant();
+
+        $payload = $request->all();
+
+        // Поддержка запроса с обёрткой { config: {...} }
+        if (
+            !array_key_exists('profile', $payload) &&
+            isset($payload['config']) &&
+            is_array($payload['config'])
+        ) {
+            $payload = $payload['config'];
+        }
+
+        $validated = \Illuminate\Support\Facades\Validator::make(
+            $payload,
+            [
+                'profile' => 'sometimes|array',
+                'profile.logo' => 'nullable|string|max:1000',
+                'profile.title' => 'nullable|string|max:255',
+                'profile.subtitle' => 'nullable|string|max:500',
+                'profile.description' => 'nullable|string|max:3000',
+
+                'buttons' => 'sometimes|array',
+                'blocks' => 'sometimes|array',
+
+                'contacts' => 'sometimes|array',
+                'style' => 'sometimes|array',
+                'config' => 'sometimes|array',
+
+                'quickButtonMode' => 'sometimes|in:combined,template',
+                'published' => 'sometimes|boolean',
+                'mode' => 'sometimes|string|max:50',
+            ]
+        )->validate();
+
+        $meta = $tenant->meta ?? [];
+
+        if (!is_array($meta)) {
+            $meta = [];
+        }
+
+        $current = data_get($meta, 'taplink', []);
+
+        $base = array_replace_recursive(
+            $this->defaultConfig($tenant),
+            is_array($current) ? $current : []
+        );
+
+        $next = array_replace($base, $validated);
+
+        // Объектные разделы объединяем с существующими.
+        foreach (['profile', 'contacts', 'style'] as $section) {
+            if (isset($validated[$section])) {
+                $next[$section] = array_replace(
+                    $base[$section] ?? [],
+                    $validated[$section]
+                );
+            }
+        }
+
+        // Вложенный config сохраняем как самостоятельный объект.
+        if (array_key_exists('config', $validated)) {
+            $next['config'] = $validated['config'];
+        }
+
+        // Массивы заменяем полностью, чтобы удалённые элементы
+        // не возвращались из старой конфигурации.
+        foreach (['buttons', 'blocks'] as $section) {
+            if (array_key_exists($section, $validated)) {
+                $next[$section] = $validated[$section];
+            }
+        }
+
+        $meta['taplink'] = $next;
+
+        $tenant->meta = $meta;
+        $tenant->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Настройки TapLink успешно сохранены',
+            'taplink' => $next,
+        ]);
+    }
+s
 
 
     /**

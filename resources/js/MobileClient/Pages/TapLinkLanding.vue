@@ -358,7 +358,9 @@ export default {
             const bg = style.pageBackgroundMode === 'gradient' ? `linear-gradient(${Number(style.pageBackgroundAngle ?? 135)}deg, ${style.pageBackgroundColor || '#172033'}, ${style.pageBackgroundColor2 || '#334155'})` : (style.pageBackgroundMode === 'solid' && style.pageBackgroundColor ? style.pageBackgroundColor : (style.backgroundCustom && validHex(style.background) ? style.background : colors['body-bg']))
             const surface = style.surfaceCustom && validHex(style.surface) ? style.surface : colors['secondary-bg']
             const text = style.textCustom && validHex(style.textColor) ? style.textColor : colors['body-color']
-            const muted = colors['secondary-color']
+            const muted = style.mutedCustom && style.mutedColor
+                ? style.mutedColor
+                : colors['secondary-color']
             const border = colors['border-color']
             const raised = colors['tertiary-bg']
             const rgb = this.hexToRgb(accent)
@@ -421,10 +423,22 @@ export default {
             return [...configured, ...this.store.links.map(x => ({ id: x.id, title: x.title, url: x.url, icon: x.icon }))]
         },
         socialLinks() {
-            return [{label: 'Telegram', url: this.config.contacts.telegram}, {
-                label: 'ВКонтакте',
-                url: this.config.contacts.vk
-            }, {label: 'Instagram', url: this.config.contacts.instagram}].filter(x => x.url)
+            const contacts = this.config.contacts || {};
+
+            const directLinks = [
+                {label: 'Telegram', url: contacts.telegram},
+                {label: 'ВКонтакте', url: contacts.vk},
+                {label: 'Instagram', url: contacts.instagram}
+            ];
+
+            const arrayLinks = (contacts.socials || []).map(item => ({
+                label: item.label || item.name || 'Социальная сеть',
+                url: item.url
+            }));
+
+            const all = [...directLinks, ...arrayLinks];
+
+            return all.filter(item => item.url);
         },
         hasContacts() {
             const c = this.config.contacts;
@@ -609,17 +623,22 @@ export default {
         deviceLabel(value) { return ({mobile: 'Мобильные', tablet: 'Планшеты', desktop: 'Компьютеры'})[value] || value },
         async save() {
             try {
-                await this.store.save();
+                const result = await this.store.save();
+
+                if (!result) {
+                    throw new Error(
+                        this.store.lastError || 'Не удалось сохранить настройки'
+                    );
+                }
+
                 this.toast = 'Изменения сохранены';
-                setTimeout(() => {
-                    this.toast = ''
-                }, 2600)
             } catch (e) {
-                this.toast = e.response?.data?.message || 'Ошибка сохранения';
-                setTimeout(() => {
-                    this.toast = ''
-                }, 3500)
+                this.toast = e.message || 'Ошибка сохранения';
             }
+
+            setTimeout(() => {
+                this.toast = '';
+            }, 3000);
         },
         async sharePage() {
             try {

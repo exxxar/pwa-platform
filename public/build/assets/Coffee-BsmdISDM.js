@@ -1,0 +1,1 @@
+import{C as e}from"./CoffeeProgress-AYNgpwn3.js";import{_ as r,r as s,o as t,c as n}from"./app-CGeT8tNG.js";import"./usePermissions-5efLjeOG.js";const c={components:{CoffeeProgress:e}};function f(p,a,_,m,i,C){const o=s("CoffeeProgress");return t(),n(o)}const $=r(c,[["render",f]]);export{$ as default};
