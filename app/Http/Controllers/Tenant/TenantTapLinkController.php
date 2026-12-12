@@ -59,34 +59,29 @@ class TenantTapLinkController extends Controller
     {
         $tenant = $this->getCurrentTenant();
 
-        $validated = $request->validate([
-            'config' => ['required', 'array'],
+        // Поддерживаем оба формата отправки данных
+        $config = $request->input('config', $request->all());
 
-            'config.title' => ['nullable', 'string', 'max:255'],
-            'config.description' => ['nullable', 'string', 'max:2000'],
-            'config.logo' => ['nullable', 'string', 'max:1000'],
-
-            'config.theme' => ['nullable', 'string', 'max:100'],
-            'config.background' => ['nullable', 'string', 'max:100'],
-            'config.primary_color' => ['nullable', 'string', 'max:30'],
-            'config.text_color' => ['nullable', 'string', 'max:30'],
-
-            'config.show_logo' => ['nullable', 'boolean'],
-            'config.show_title' => ['nullable', 'boolean'],
-            'config.show_description' => ['nullable', 'boolean'],
-        ]);
+        if (!is_array($config) || empty($config)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Конфигурация TapLink не передана',
+            ], 422);
+        }
 
         // Получаем текущие настройки арендатора
         $settings = $tenant->settings ?? [];
 
-        // Если settings хранится в JSON-строке
         if (is_string($settings)) {
             $settings = json_decode($settings, true) ?? [];
         }
 
-        // Сохраняем конфигурацию TapLink,
-        // не затрагивая остальные настройки (SEO и т.д.)
-        data_set($settings, 'taplink', $validated['config']);
+        if (!is_array($settings)) {
+            $settings = [];
+        }
+
+        // Обновляем только настройки TapLink, не затрагивая SEO
+        data_set($settings, 'taplink', $config);
 
         $tenant->settings = $settings;
         $tenant->save();
@@ -94,7 +89,7 @@ class TenantTapLinkController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Настройки TapLink сохранены',
-            'config' => data_get($tenant->settings, 'taplink', []),
+            'config' => $config,
         ]);
     }
 
