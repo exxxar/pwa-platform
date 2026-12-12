@@ -117,6 +117,9 @@ function routes()
     })->name("home-2");
 
     Route::get('/taplink', [TenantTapLinkController::class, 'index']);
+    Route::get('/taplink/config', [TenantTapLinkController::class, 'getConfig']);
+    Route::post('/taplink/config', [TenantTapLinkController::class, 'saveConfig']);
+
     Route::get('/auth/login', [TenantAuthController::class, 'loginPage']);
     Route::get('/auth/register', [TenantAuthController::class, 'registrationPage']);
 

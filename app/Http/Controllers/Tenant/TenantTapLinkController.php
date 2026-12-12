@@ -40,6 +40,64 @@ class TenantTapLinkController extends Controller
         ]);
     }
 
+    public function getConfig()
+    {
+        $tenant = $this->getCurrentTenant();
+
+        $settings = $tenant->settings ?? [];
+
+        if (is_string($settings)) {
+            $settings = json_decode($settings, true) ?? [];
+        }
+
+        return response()->json([
+            'config' => data_get($settings, 'taplink', []),
+        ]);
+    }
+
+    public function saveConfig(Request $request)
+    {
+        $tenant = $this->getCurrentTenant();
+
+        $validated = $request->validate([
+            'config' => ['required', 'array'],
+
+            'config.title' => ['nullable', 'string', 'max:255'],
+            'config.description' => ['nullable', 'string', 'max:2000'],
+            'config.logo' => ['nullable', 'string', 'max:1000'],
+
+            'config.theme' => ['nullable', 'string', 'max:100'],
+            'config.background' => ['nullable', 'string', 'max:100'],
+            'config.primary_color' => ['nullable', 'string', 'max:30'],
+            'config.text_color' => ['nullable', 'string', 'max:30'],
+
+            'config.show_logo' => ['nullable', 'boolean'],
+            'config.show_title' => ['nullable', 'boolean'],
+            'config.show_description' => ['nullable', 'boolean'],
+        ]);
+
+        // Получаем текущие настройки арендатора
+        $settings = $tenant->settings ?? [];
+
+        // Если settings хранится в JSON-строке
+        if (is_string($settings)) {
+            $settings = json_decode($settings, true) ?? [];
+        }
+
+        // Сохраняем конфигурацию TapLink,
+        // не затрагивая остальные настройки (SEO и т.д.)
+        data_set($settings, 'taplink', $validated['config']);
+
+        $tenant->settings = $settings;
+        $tenant->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Настройки TapLink сохранены',
+            'config' => data_get($tenant->settings, 'taplink', []),
+        ]);
+    }
+
     /**
      * ⚙️ АДМИНКА: Получение списка ссылок для Vue-компонента
      */
