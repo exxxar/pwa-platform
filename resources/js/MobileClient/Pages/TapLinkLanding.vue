@@ -1,7 +1,9 @@
 <template>
-    <div class="tl-app" :class="[backgroundClass, resolvedDarkTheme ? 'tl-theme-dark' : 'tl-theme-light']" :style="pageStyle">
-        <div v-if="backgroundImageStyle.backgroundImage" class="tl-page-background-image" :style="backgroundImageStyle"></div>
-        <TapLinkAnimatedBackground :type="currentBackgroundAnimation" />
+    <div class="tl-app" :class="[backgroundClass, resolvedDarkTheme ? 'tl-theme-dark' : 'tl-theme-light']"
+         :style="pageStyle">
+        <div v-if="backgroundImageStyle.backgroundImage" class="tl-page-background-image"
+             :style="backgroundImageStyle"></div>
+        <TapLinkAnimatedBackground :type="currentBackgroundAnimation"/>
         <div v-if="canEdit" class="tl-adminbar">
             <div class="tl-admin-brand"><span
                 class="tl-brand-mark">m.</span><span>mypwa <small>taplink studio</small></span></div>
@@ -13,43 +15,87 @@
             <a class="tl-open-public" :href="publicUrl" target="_blank">Открыть страницу ↗</a></div>
 
         <div v-if="canEdit && activeTab === 'editor'" class="tl-global-savebar">
-            <div><strong>Редактирование Taplink</strong><span>{{ store.saving ? 'Сохраняем изменения…' : 'Не забудьте сохранить изменения' }}</span></div>
+            <div><strong>Редактирование Taplink</strong><span>{{
+                    store.saving ? 'Сохраняем изменения…' : 'Не забудьте сохранить изменения'
+                }}</span></div>
             <div class="tl-savebar-actions">
                 <div class="tl-icon-palette-wrap">
-                    <button type="button" class="tl-icon-palette-trigger" @click="iconPaletteOpen = !iconPaletteOpen" :aria-expanded="iconPaletteOpen" title="Палитра иконок">✳ <span>Иконки</span></button>
+                    <button type="button" class="tl-icon-palette-trigger" @click="iconPaletteOpen = !iconPaletteOpen"
+                            :aria-expanded="iconPaletteOpen" title="Палитра иконок">✳ <span>Иконки</span></button>
                     <div v-if="iconPaletteOpen" class="tl-icon-palette" @click.stop>
-                        <div class="tl-icon-palette-head"><strong>Палитра иконок</strong><button type="button" @click="iconPaletteOpen = false" aria-label="Закрыть">×</button></div>
-                        <input v-model="iconSearch" class="tl-icon-search" type="search" placeholder="Найти символ или эмодзи…">
+                        <div class="tl-icon-palette-head"><strong>Палитра иконок</strong>
+                            <button type="button" @click="iconPaletteOpen = false" aria-label="Закрыть">×</button>
+                        </div>
+                        <input v-model="iconSearch" class="tl-icon-search" type="search"
+                               placeholder="Найти символ или эмодзи…">
                         <div v-for="group in filteredIconGroups" :key="group.label" class="tl-icon-group">
                             <small>{{ group.label }}</small>
-                            <div class="tl-icon-grid"><button v-for="icon in group.items" :key="icon" type="button" :title="`Скопировать ${icon}`" @click="copyIcon(icon)">{{ icon }}</button></div>
+                            <div class="tl-icon-grid">
+                                <button v-for="icon in group.items" :key="icon" type="button"
+                                        :title="`Скопировать ${icon}`" @click="copyIcon(icon)">{{ icon }}
+                                </button>
+                            </div>
                         </div>
                         <p>Нажмите на символ — он скопируется. Затем вставьте его в текст или поле иконки.</p>
                     </div>
                 </div>
-                <button type="button" class="tl-save" :disabled="store.saving" @click="save">{{ store.saving ? 'Сохраняем…' : 'Сохранить изменения' }}</button>
+                <button type="button" class="tl-save" :disabled="store.saving" @click="save">
+                    {{ store.saving ? 'Сохраняем…' : 'Сохранить изменения' }}
+                </button>
             </div>
         </div>
 
         <main v-if="activeTab === 'analytics'" class="tl-analytics-shell">
-            <div class="tl-analytics-head"><div><span class="tl-kicker">АНАЛИТИКА TAPLINK</span><h1>Статистика страницы</h1><p>Просмотры, посетители и переходы по вашим кнопкам и ссылкам</p></div>
-                <select v-model.number="analyticsDays" @change="loadAnalytics"><option :value="7">7 дней</option><option :value="30">30 дней</option><option :value="90">90 дней</option></select>
+            <div class="tl-analytics-head">
+                <div><span class="tl-kicker">АНАЛИТИКА TAPLINK</span>
+                    <h1>Статистика страницы</h1>
+                    <p>Просмотры, посетители и переходы по вашим кнопкам и ссылкам</p></div>
+                <select v-model.number="analyticsDays" @change="loadAnalytics">
+                    <option :value="7">7 дней</option>
+                    <option :value="30">30 дней</option>
+                    <option :value="90">90 дней</option>
+                </select>
             </div>
             <div v-if="analyticsLoading" class="tl-analytics-empty">Загружаем статистику…</div>
             <template v-else>
                 <div class="tl-analytics-kpis">
                     <article><small>Просмотры</small><strong>{{ analytics.summary?.views || 0 }}</strong></article>
-                    <article><small>Уникальные посетители</small><strong>{{ analytics.summary?.visitors || 0 }}</strong></article>
-                    <article><small>Переходы по ссылкам</small><strong>{{ analytics.summary?.clicks || 0 }}</strong></article>
+                    <article><small>Уникальные посетители</small><strong>{{ analytics.summary?.visitors || 0 }}</strong>
+                    </article>
+                    <article><small>Переходы по ссылкам</small><strong>{{ analytics.summary?.clicks || 0 }}</strong>
+                    </article>
                     <article><small>CTR</small><strong>{{ analytics.summary?.ctr || 0 }}%</strong></article>
                 </div>
-                <section class="tl-analytics-card"><div class="tl-analytics-card-head"><h2>Динамика</h2><small>Просмотры и клики по дням</small></div>
-                    <div class="tl-analytics-chart"><div v-for="day in analytics.daily || []" :key="day.day" class="tl-chart-day"><div class="tl-chart-bars"><i :style="{height: chartHeight(day.views) + '%'}" title="Просмотры"></i><b :style="{height: chartHeight(day.clicks) + '%'}" title="Переходы"></b></div><small>{{ formatDay(day.day) }}</small></div></div>
+                <section class="tl-analytics-card">
+                    <div class="tl-analytics-card-head"><h2>Динамика</h2><small>Просмотры и клики по дням</small></div>
+                    <div class="tl-analytics-chart">
+                        <div v-for="day in analytics.daily || []" :key="day.day" class="tl-chart-day">
+                            <div class="tl-chart-bars"><i :style="{height: chartHeight(day.views) + '%'}"
+                                                          title="Просмотры"></i><b
+                                :style="{height: chartHeight(day.clicks) + '%'}" title="Переходы"></b></div>
+                            <small>{{ formatDay(day.day) }}</small></div>
+                    </div>
                     <div class="tl-chart-legend"><span><i></i> Просмотры</span><span><b></b> Переходы</span></div>
                 </section>
                 <div class="tl-analytics-columns">
-                    <section class="tl-analytics-card"><h2>Популярные ссылки</h2><div v-if="!analytics.top_links?.length" class="tl-analytics-empty">Переходов пока нет</div><div v-for="(link, i) in analytics.top_links || []" :key="`${link.link_key}-${i}`" class="tl-analytics-link"><span class="tl-analytics-rank">{{ i + 1 }}</span><div><strong>{{ link.label || 'Ссылка' }}</strong><small>{{ link.destination }}</small></div><b>{{ link.clicks }}</b></div></section>
-                    <section class="tl-analytics-card"><h2>Источники посещений</h2><div v-if="!analytics.sources?.length" class="tl-analytics-empty">Данные появятся после посещений</div><div v-for="source in analytics.sources || []" :key="source.source" class="tl-analytics-row"><span>{{ source.source || 'Прямой переход' }}</span><b>{{ source.visits }}</b></div><h2 class="tl-analytics-subhead">Устройства</h2><div v-for="device in analytics.devices || []" :key="device.device" class="tl-analytics-row"><span>{{ deviceLabel(device.device) }}</span><b>{{ device.visits }}</b></div></section>
+                    <section class="tl-analytics-card"><h2>Популярные ссылки</h2>
+                        <div v-if="!analytics.top_links?.length" class="tl-analytics-empty">Переходов пока нет</div>
+                        <div v-for="(link, i) in analytics.top_links || []" :key="`${link.link_key}-${i}`"
+                             class="tl-analytics-link"><span class="tl-analytics-rank">{{ i + 1 }}</span>
+                            <div><strong>{{ link.label || 'Ссылка' }}</strong><small>{{ link.destination }}</small>
+                            </div>
+                            <b>{{ link.clicks }}</b></div>
+                    </section>
+                    <section class="tl-analytics-card"><h2>Источники посещений</h2>
+                        <div v-if="!analytics.sources?.length" class="tl-analytics-empty">Данные появятся после
+                            посещений
+                        </div>
+                        <div v-for="source in analytics.sources || []" :key="source.source" class="tl-analytics-row">
+                            <span>{{ source.source || 'Прямой переход' }}</span><b>{{ source.visits }}</b></div>
+                        <h2 class="tl-analytics-subhead">Устройства</h2>
+                        <div v-for="device in analytics.devices || []" :key="device.device" class="tl-analytics-row">
+                            <span>{{ deviceLabel(device.device) }}</span><b>{{ device.visits }}</b></div>
+                    </section>
                 </div>
             </template>
         </main>
@@ -69,10 +115,13 @@
                                 config.profile.title || tenant?.name || 'Название вашей компании'
                             }}
                         </div>
-                        <button class="tl-public-theme-toggle" type="button" @click="togglePublicTheme" :aria-label="resolvedDarkTheme ? 'Включить светлую тему' : 'Включить тёмную тему'" :title="resolvedDarkTheme ? 'Светлая тема' : 'Тёмная тема'">
+                        <button class="tl-public-theme-toggle" type="button" @click="togglePublicTheme"
+                                :aria-label="resolvedDarkTheme ? 'Включить светлую тему' : 'Включить тёмную тему'"
+                                :title="resolvedDarkTheme ? 'Светлая тема' : 'Тёмная тема'">
                             <span aria-hidden="true">{{ resolvedDarkTheme ? '☀' : '☾' }}</span>
                             <small>{{ resolvedDarkTheme ? 'ДЕНЬ' : 'НОЧЬ' }}</small>
-                        </button></div>
+                        </button>
+                    </div>
                     <div class="tl-profile">
                         <div class="tl-logo"><img v-if="config.profile.logo" :src="config.profile.logo"
                                                   alt="Логотип"><span
@@ -96,7 +145,8 @@
                 </section>
 
                 <section v-if="socialLinks.length" class="tl-social-row"><span>МЫ НА СВЯЗИ</span>
-                    <div><a v-for="social in socialLinks" :key="social.label" :href="social.url" @click="trackClick(social, 'social:' + social.label)" target="_blank"
+                    <div><a v-for="social in socialLinks" :key="social.label" :href="social.url"
+                            @click="trackClick(social, 'social:' + social.label)" target="_blank"
                             rel="noopener noreferrer">{{ social.label }} ↗</a></div>
                 </section>
                 <TapLinkBlock v-for="block in config.blocks" :key="block.id" :block="block"
@@ -133,14 +183,22 @@
                     </button>
                 </div>
                 <div class="tl-theme-pickers">
-                    <ThemeSchemePicker v-model="config.style.themeSchemeId" :dark="isDarkTheme" @scheme-change="applySelectedScheme"/>
+                    <ThemeSchemePicker v-model="config.style.themeSchemeId" :dark="isDarkTheme"
+                                       @scheme-change="applySelectedScheme"/>
                     <ThemeColorPicker :model-value="config.style.accentColor" @update:modelValue="setAccentColor"/>
                 </div>
                 <div class="tl-default-theme-setting">
-                    <div><span class="tl-kicker">ТЕМА ПО УМОЛЧАНИЮ</span><h3>Как открывать страницу посетителям</h3><p>Посетитель сможет переключить тему вручную, но при первом посещении будет выбрана эта.</p></div>
+                    <div><span class="tl-kicker">ТЕМА ПО УМОЛЧАНИЮ</span>
+                        <h3>Как открывать страницу посетителям</h3>
+                        <p>Посетитель сможет переключить тему вручную, но при первом посещении будет выбрана эта.</p>
+                    </div>
                     <div class="tl-default-theme-options">
-                        <button type="button" :class="{active: (config.style.defaultThemeMode || 'light') === 'light'}" @click="config.style.defaultThemeMode = 'light'"><span>☀</span><b>День</b><small>Светлая тема</small></button>
-                        <button type="button" :class="{active: config.style.defaultThemeMode === 'dark'}" @click="config.style.defaultThemeMode = 'dark'"><span>☾</span><b>Ночь</b><small>Тёмная тема</small></button>
+                        <button type="button" :class="{active: (config.style.defaultThemeMode || 'light') === 'light'}"
+                                @click="config.style.defaultThemeMode = 'light'"><span>☀</span><b>День</b><small>Светлая
+                            тема</small></button>
+                        <button type="button" :class="{active: config.style.defaultThemeMode === 'dark'}"
+                                @click="config.style.defaultThemeMode = 'dark'"><span>☾</span><b>Ночь</b><small>Тёмная
+                            тема</small></button>
                     </div>
                 </div>
                 <div class="tl-page-background-settings">
@@ -161,112 +219,141 @@
                         </label>
                         <label class="tl-bg-control">
                             <span>Первый цвет</span>
-                            <input v-model="config.style.pageBackgroundColor" type="color" class="form-control form-control-color">
+                            <input v-model="config.style.pageBackgroundColor" type="color"
+                                   class="form-control form-control-color">
                         </label>
                         <label v-if="config.style.pageBackgroundMode === 'gradient'" class="tl-bg-control">
                             <span>Второй цвет</span>
-                            <input v-model="config.style.pageBackgroundColor2" type="color" class="form-control form-control-color">
+                            <input v-model="config.style.pageBackgroundColor2" type="color"
+                                   class="form-control form-control-color">
                         </label>
                         <label v-if="config.style.pageBackgroundMode === 'gradient'" class="tl-bg-control">
                             <span>Угол градиента: {{ config.style.pageBackgroundAngle || 135 }}°</span>
-                            <input v-model.number="config.style.pageBackgroundAngle" type="range" min="0" max="360" step="5">
+                            <input v-model.number="config.style.pageBackgroundAngle" type="range" min="0" max="360"
+                                   step="5">
                         </label>
                         <label class="tl-bg-control tl-bg-control-wide">
                             <span>Ссылка на изображение (необязательно)</span>
-                            <input v-model="config.style.pageBackgroundImage" type="url" class="form-control" placeholder="https://example.com/background.jpg">
+                            <input v-model="config.style.pageBackgroundImage" type="url" class="form-control"
+                                   placeholder="https://example.com/background.jpg">
                         </label>
                         <label class="tl-bg-control tl-bg-control-wide tl-bg-upload">
                             <span>Или загрузить изображение</span>
-                            <input type="file" accept="image/*" class="form-control" @change="handleBackgroundImageUpload">
-                            <small>Картинка будет уменьшена и сохранена в настройках страницы (WebP, до 1600 px). Для больших изображений лучше использовать ссылку.</small>
+                            <input type="file" accept="image/*" class="form-control"
+                                   @change="handleBackgroundImageUpload">
+                            <small>Картинка будет уменьшена и сохранена в настройках страницы (WebP, до 1600 px). Для
+                                больших изображений лучше использовать ссылку.</small>
                         </label>
                         <div v-if="config.style.pageBackgroundImage" class="tl-bg-image-tools tl-bg-control-wide">
-                            <div class="tl-bg-image-thumb" :style="{backgroundImage: `url(${config.style.pageBackgroundImage})`}"></div>
-                        <label class="tl-bg-control"><span>Прозрачность изображения: {{ config.style.pageBackgroundOpacity ?? 35 }}%</span><input v-model.number="config.style.pageBackgroundOpacity" type="range" min="0" max="100"></label>
-                        <label class="tl-bg-control"><span>Положение</span><select v-model="config.style.pageBackgroundPosition" class="form-select"><option value="center">По центру</option><option value="top">Сверху</option><option value="bottom">Снизу</option><option value="left">Слева</option><option value="right">Справа</option></select></label>
-                        <button type="button" class="tl-bg-remove" @click="config.style.pageBackgroundImage = ''">Убрать изображение</button>
+                            <div class="tl-bg-image-thumb"
+                                 :style="{backgroundImage: `url(${config.style.pageBackgroundImage})`}"></div>
+                            <label class="tl-bg-control"><span>Прозрачность изображения: {{
+                                    config.style.pageBackgroundOpacity ?? 35
+                                }}%</span><input v-model.number="config.style.pageBackgroundOpacity" type="range"
+                                                 min="0" max="100"></label>
+                            <label class="tl-bg-control"><span>Положение</span><select
+                                v-model="config.style.pageBackgroundPosition" class="form-select">
+                                <option value="center">По центру</option>
+                                <option value="top">Сверху</option>
+                                <option value="bottom">Снизу</option>
+                                <option value="left">Слева</option>
+                                <option value="right">Справа</option>
+                            </select></label>
+                            <button type="button" class="tl-bg-remove" @click="config.style.pageBackgroundImage = ''">
+                                Убрать изображение
+                            </button>
+                        </div>
                     </div>
                 </div>
+
+                <div class="tl-background-motion">
+                    <div class="tl-background-motion-copy">
+                        <span class="tl-kicker">ФОН СТРАНИЦЫ</span>
+                        <h3>Анимированные фоны</h3>
+                        <p>Выберите атмосферу для всей страницы. Анимация работает поверх выбранной цветовой темы, не
+                            заменяя её.</p>
+                    </div>
+                    <div class="tl-motion-presets">
+                        <button v-for="preset in backgroundPresets" :key="preset.id" type="button"
+                                class="tl-motion-preset"
+                                :class="[`motion-${preset.id}`, {active: (config.style.backgroundAnimation || 'none') === preset.id}]"
+                                @click="config.style.backgroundAnimation = preset.id">
+                            <div class="tl-motion-preview">
+                                <TapLinkAnimatedBackground :type="preset.id" :preview="true"/>
+                            </div>
+                            <strong>{{ preset.label }}</strong>
+                            <small>{{ preset.description }}</small>
+                        </button>
+                    </div>
+                </div>
+            </section>
+            <section class="tl-cover-settings">
+                <div class="tl-cover-settings-head">
+                    <div>
+                        <span class="tl-kicker">ОБЛОЖКА СТРАНИЦЫ</span>
+                        <h2>Верхний визуальный блок</h2>
+                        <p>Используйте собственное изображение, CSS-оформление или одну из готовых SVG-композиций.</p>
+                    </div>
+                </div>
+
+                <div class="tl-cover-mode-row">
+                    <label class="tl-cover-option">
+                        <input v-model="config.style.coverMode" type="radio" value="preset">
+                        <span>Готовый стиль</span>
+                    </label>
+                    <label class="tl-cover-option">
+                        <input v-model="config.style.coverMode" type="radio" value="image">
+                        <span>Изображение</span>
+                    </label>
+                    <label class="tl-cover-option">
+                        <input v-model="config.style.coverMode" type="radio" value="css">
+                        <span>CSS-стиль</span>
+                    </label>
+                </div>
+
+                <div v-if="(config.style.coverMode || 'preset') === 'preset'" class="tl-cover-presets">
+                    <button v-for="preset in coverPresets" :key="preset.id" type="button"
+                            class="tl-cover-preset"
+                            :class="{ active: (config.style.coverPreset || 'aurora') === preset.id }"
+                            :style="{ background: preset.preview }"
+                            @click="config.style.coverPreset = preset.id">
+                        <span>{{ preset.label }}</span>
+                    </button>
+                </div>
+
+                <div v-else-if="config.style.coverMode === 'image'" class="tl-cover-field">
+                    <label for="tl-cover-image-url">URL изображения</label>
+                    <input id="tl-cover-image-url" v-model="config.style.backgroundImage"
+                           type="url" class="form-control"
+                           placeholder="https://example.com/cover.jpg">
+                    <small>Вставьте прямую ссылку на изображение. Можно использовать URL, возвращённый загрузчиком
+                        медиа.</small>
+                </div>
+
+                <div v-else class="tl-cover-field">
+                    <label for="tl-cover-css">CSS-фон</label>
+                    <textarea id="tl-cover-css" v-model="config.style.coverCss"
+                              class="form-control" rows="3"
+                              placeholder="Например: radial-gradient(circle at 80% 20%, #7c3aed, transparent 40%), linear-gradient(120deg, #101827, #263c63)"></textarea>
+                    <small>Укажите CSS-значение свойства background. Не вставляйте HTML или JavaScript.</small>
+                </div>
+
+                <div class="tl-cover-preview-wrap">
+                    <span class="tl-kicker">ПРЕДПРОСМОТР</span>
+                    <div class="tl-cover-preview" :style="coverStyle">
+                        <span>{{ config.profile.subtitle || 'РАДЫ ВАС ВИДЕТЬ' }}</span>
+                        <strong>{{ config.profile.title || tenant?.name || 'Название вашей компании' }}</strong>
+                    </div>
+                </div>
+            </section>
+            <TapLinkEditor :saving="store.saving" @save="save" @accent-change="setAccentColor"/>
+        </main>
+        <div v-if="toast" class="tl-toast">{{ toast }}</div>
     </div>
 
-    <div class="tl-background-motion">
-        <div class="tl-background-motion-copy">
-            <span class="tl-kicker">ФОН СТРАНИЦЫ</span>
-            <h3>Анимированные фоны</h3>
-            <p>Выберите атмосферу для всей страницы. Анимация работает поверх выбранной цветовой темы, не заменяя её.</p>
-        </div>
-        <div class="tl-motion-presets">
-            <button v-for="preset in backgroundPresets" :key="preset.id" type="button"
-                    class="tl-motion-preset" :class="[`motion-${preset.id}`, {active: (config.style.backgroundAnimation || 'none') === preset.id}]"
-                    @click="config.style.backgroundAnimation = preset.id">
-                <div class="tl-motion-preview"><TapLinkAnimatedBackground :type="preset.id" :preview="true" /></div><strong>{{ preset.label }}</strong>
-                <small>{{ preset.description }}</small>
-            </button>
-        </div>
-    </div>
-    </section>
-    <section class="tl-cover-settings">
-        <div class="tl-cover-settings-head">
-            <div>
-                <span class="tl-kicker">ОБЛОЖКА СТРАНИЦЫ</span>
-                <h2>Верхний визуальный блок</h2>
-                <p>Используйте собственное изображение, CSS-оформление или одну из готовых SVG-композиций.</p>
-            </div>
-        </div>
-
-        <div class="tl-cover-mode-row">
-            <label class="tl-cover-option">
-                <input v-model="config.style.coverMode" type="radio" value="preset">
-                <span>Готовый стиль</span>
-            </label>
-            <label class="tl-cover-option">
-                <input v-model="config.style.coverMode" type="radio" value="image">
-                <span>Изображение</span>
-            </label>
-            <label class="tl-cover-option">
-                <input v-model="config.style.coverMode" type="radio" value="css">
-                <span>CSS-стиль</span>
-            </label>
-        </div>
-
-        <div v-if="(config.style.coverMode || 'preset') === 'preset'" class="tl-cover-presets">
-            <button v-for="preset in coverPresets" :key="preset.id" type="button"
-                    class="tl-cover-preset"
-                    :class="{ active: (config.style.coverPreset || 'aurora') === preset.id }"
-                    :style="{ background: preset.preview }"
-                    @click="config.style.coverPreset = preset.id">
-                <span>{{ preset.label }}</span>
-            </button>
-        </div>
-
-        <div v-else-if="config.style.coverMode === 'image'" class="tl-cover-field">
-            <label for="tl-cover-image-url">URL изображения</label>
-            <input id="tl-cover-image-url" v-model="config.style.backgroundImage"
-                   type="url" class="form-control"
-                   placeholder="https://example.com/cover.jpg">
-            <small>Вставьте прямую ссылку на изображение. Можно использовать URL, возвращённый загрузчиком медиа.</small>
-        </div>
-
-        <div v-else class="tl-cover-field">
-            <label for="tl-cover-css">CSS-фон</label>
-            <textarea id="tl-cover-css" v-model="config.style.coverCss"
-                      class="form-control" rows="3"
-                      placeholder="Например: radial-gradient(circle at 80% 20%, #7c3aed, transparent 40%), linear-gradient(120deg, #101827, #263c63)"></textarea>
-            <small>Укажите CSS-значение свойства background. Не вставляйте HTML или JavaScript.</small>
-        </div>
-
-        <div class="tl-cover-preview-wrap">
-            <span class="tl-kicker">ПРЕДПРОСМОТР</span>
-            <div class="tl-cover-preview" :style="coverStyle">
-                <span>{{ config.profile.subtitle || 'РАДЫ ВАС ВИДЕТЬ' }}</span>
-                <strong>{{ config.profile.title || tenant?.name || 'Название вашей компании' }}</strong>
-            </div>
-        </div>
-    </section>
-    <TapLinkEditor :saving="store.saving" @save="save" @accent-change="setAccentColor"/>
-    </main>
-    <div v-if="toast" class="tl-toast">{{ toast }}</div>
-    </div>
+    <pre v-if="canEdit" style="display:none">
+    {{ debugTaplink }}
+</pre>
 </template>
 
 <script>
@@ -288,8 +375,29 @@ export default {
         taplink: {type: Object, default: () => ({})},
         tap_links: {type: Array, default: () => []}
     },
-    data: () => ({activeTab: 'page', toast: '', isDarkTheme: false, publicThemeMode: 'auto', iconPaletteOpen: false, iconSearch: '', accentColorTouched: false, analytics: {}, analyticsDays: 30, analyticsLoading: false}),
+    data: () => ({
+        activeTab: 'page',
+        toast: '',
+        isDarkTheme: false,
+        publicThemeMode: 'auto',
+        iconPaletteOpen: false,
+        iconSearch: '',
+        accentColorTouched: false,
+        analytics: {},
+        analyticsDays: 30,
+        analyticsLoading: false
+    }),
     computed: {
+        debugTaplink() {
+            return {
+                theme: this.config.style.themeSchemeId,
+                accent: this.config.style.accentColor,
+                background: this.config.style.pageBackgroundMode,
+                animation: this.config.style.backgroundAnimation,
+                cover: this.config.style.coverMode,
+                published: this.config.published,
+            };
+        },
         publicThemeStorageKey() {
             const tenantKey = this.tenant?.id || this.tenant?.slug || this.tenant?.name || 'public'
             return `mypwa-taplink-theme:${tenantKey}`
@@ -317,18 +425,39 @@ export default {
         },
         iconGroups() {
             return [
-                {label: 'Популярные', items: ['✨','⭐','🌟','❤️','💜','🔥','⚡','💎','🎯','🚀','💬','📌','🔗','➡️','↗️','✓','✔️','✦','✳️','❖']},
-                {label: 'Связь и соцсети', items: ['📞','☎️','✉️','📧','💌','💬','🗨️','📱','🌐','🔔','📣','📢','💻','📷','🎥','▶️','🎵','🎧']},
-                {label: 'Бизнес и услуги', items: ['🏢','🏬','🏪','🛍️','🛒','💳','💰','🧾','📦','🚚','🛠️','🔧','⚙️','💼','📊','📈','🤝','🏆']},
-                {label: 'Места и транспорт', items: ['📍','🗺️','🧭','🏠','🏡','🏙️','🏥','🏫','🍽️','☕','🚗','🚕','🚌','🚆','✈️','🚲','🅿️','⛽']},
-                {label: 'Время и действия', items: ['🕒','⏰','📅','🗓️','⌛','🔍','🔎','➕','➖','❌','⭕','⚠️','ℹ️','❓','❗','🔒','🔓','⬇️','⬆️','↘️','↙️']},
-                {label: 'Декор и природа', items: ['🌿','🍀','🌸','🌺','🌼','🌻','🌙','☀️','☁️','❄️','🌈','🌊','🦋','🐾','🎁','🎉','🎈','🧡','💚','💙']}
+                {
+                    label: 'Популярные',
+                    items: ['✨', '⭐', '🌟', '❤️', '💜', '🔥', '⚡', '💎', '🎯', '🚀', '💬', '📌', '🔗', '➡️', '↗️', '✓', '✔️', '✦', '✳️', '❖']
+                },
+                {
+                    label: 'Связь и соцсети',
+                    items: ['📞', '☎️', '✉️', '📧', '💌', '💬', '🗨️', '📱', '🌐', '🔔', '📣', '📢', '💻', '📷', '🎥', '▶️', '🎵', '🎧']
+                },
+                {
+                    label: 'Бизнес и услуги',
+                    items: ['🏢', '🏬', '🏪', '🛍️', '🛒', '💳', '💰', '🧾', '📦', '🚚', '🛠️', '🔧', '⚙️', '💼', '📊', '📈', '🤝', '🏆']
+                },
+                {
+                    label: 'Места и транспорт',
+                    items: ['📍', '🗺️', '🧭', '🏠', '🏡', '🏙️', '🏥', '🏫', '🍽️', '☕', '🚗', '🚕', '🚌', '🚆', '✈️', '🚲', '🅿️', '⛽']
+                },
+                {
+                    label: 'Время и действия',
+                    items: ['🕒', '⏰', '📅', '🗓️', '⌛', '🔍', '🔎', '➕', '➖', '❌', '⭕', '⚠️', 'ℹ️', '❓', '❗', '🔒', '🔓', '⬇️', '⬆️', '↘️', '↙️']
+                },
+                {
+                    label: 'Декор и природа',
+                    items: ['🌿', '🍀', '🌸', '🌺', '🌼', '🌻', '🌙', '☀️', '☁️', '❄️', '🌈', '🌊', '🦋', '🐾', '🎁', '🎉', '🎈', '🧡', '💚', '💙']
+                }
             ]
         },
         filteredIconGroups() {
             const q = this.iconSearch.trim().toLowerCase()
             if (!q) return this.iconGroups
-            return this.iconGroups.map(group => ({...group, items: group.items.filter(icon => icon.includes(q))})).filter(group => group.items.length)
+            return this.iconGroups.map(group => ({
+                ...group,
+                items: group.items.filter(icon => icon.includes(q))
+            })).filter(group => group.items.length)
         },
         backgroundClass() {
             const animation = this.currentBackgroundAnimation
@@ -391,14 +520,42 @@ export default {
         },
         coverPresets() {
             return [
-                {id: 'aurora', label: 'Северное сияние', preview: 'radial-gradient(circle at 78% 18%, #55d6be 0, transparent 35%), linear-gradient(125deg, #101b35, #334a78 58%, #172033)'},
-                {id: 'sunset', label: 'Закат', preview: 'radial-gradient(circle at 78% 18%, #ffd18a 0, transparent 30%), linear-gradient(125deg, #7c2d52, #df704f 55%, #33264f)'},
-                {id: 'ocean', label: 'Океан', preview: 'radial-gradient(circle at 80% 15%, #66e0df 0, transparent 34%), linear-gradient(125deg, #082f49, #087e8b 58%, #102b46)'},
-                {id: 'violet', label: 'Фиолетовый', preview: 'radial-gradient(circle at 78% 18%, #d7a8ff 0, transparent 32%), linear-gradient(125deg, #24104f, #6941a5 58%, #172044)'},
+                {
+                    id: 'aurora',
+                    label: 'Северное сияние',
+                    preview: 'radial-gradient(circle at 78% 18%, #55d6be 0, transparent 35%), linear-gradient(125deg, #101b35, #334a78 58%, #172033)'
+                },
+                {
+                    id: 'sunset',
+                    label: 'Закат',
+                    preview: 'radial-gradient(circle at 78% 18%, #ffd18a 0, transparent 30%), linear-gradient(125deg, #7c2d52, #df704f 55%, #33264f)'
+                },
+                {
+                    id: 'ocean',
+                    label: 'Океан',
+                    preview: 'radial-gradient(circle at 80% 15%, #66e0df 0, transparent 34%), linear-gradient(125deg, #082f49, #087e8b 58%, #102b46)'
+                },
+                {
+                    id: 'violet',
+                    label: 'Фиолетовый',
+                    preview: 'radial-gradient(circle at 78% 18%, #d7a8ff 0, transparent 32%), linear-gradient(125deg, #24104f, #6941a5 58%, #172044)'
+                },
                 {id: 'minimal', label: 'Минимализм', preview: 'linear-gradient(135deg, #e8edf2, #aebdca)'},
-                {id: 'graphite', label: 'Графит', preview: 'radial-gradient(circle at 75% 15%, #65758b 0, transparent 34%), linear-gradient(125deg, #111827, #344256)'},
-                {id: 'emerald', label: 'Изумруд', preview: 'radial-gradient(circle at 80% 15%, #9de7b3 0, transparent 32%), linear-gradient(125deg, #073b35, #147d63 60%, #102d35)'},
-                {id: 'rose', label: 'Розовый', preview: 'radial-gradient(circle at 78% 18%, #ffd0e1 0, transparent 32%), linear-gradient(125deg, #702b55, #c45d88 58%, #342447)'}
+                {
+                    id: 'graphite',
+                    label: 'Графит',
+                    preview: 'radial-gradient(circle at 75% 15%, #65758b 0, transparent 34%), linear-gradient(125deg, #111827, #344256)'
+                },
+                {
+                    id: 'emerald',
+                    label: 'Изумруд',
+                    preview: 'radial-gradient(circle at 80% 15%, #9de7b3 0, transparent 32%), linear-gradient(125deg, #073b35, #147d63 60%, #102d35)'
+                },
+                {
+                    id: 'rose',
+                    label: 'Розовый',
+                    preview: 'radial-gradient(circle at 78% 18%, #ffd0e1 0, transparent 32%), linear-gradient(125deg, #702b55, #c45d88 58%, #342447)'
+                }
             ]
         },
         coverStyle() {
@@ -420,7 +577,7 @@ export default {
         quickButtons() {
             const configured = this.config.buttons || []
             if (this.config.quickButtonMode === 'template') return configured
-            return [...configured, ...this.store.links.map(x => ({ id: x.id, title: x.title, url: x.url, icon: x.icon }))]
+            return [...configured, ...this.store.links.map(x => ({id: x.id, title: x.title, url: x.url, icon: x.icon}))]
         },
         socialLinks() {
             const contacts = this.config.contacts || {};
@@ -446,28 +603,35 @@ export default {
         },
     },
     created() {
-        console.log('[TapLink] Inertia props:', {
+        console.log('[TapLink] Initial Inertia props:', {
+            tenant: this.tenant,
             taplink: this.taplink,
             tap_links: this.tap_links,
-        })
+        });
 
-        this.store.setInitial(this.taplink, this.tap_links)
+        // Инициализируем конфигурацию непосредственно из Laravel.
+        this.store.setInitial(this.taplink, this.tap_links);
 
-        console.log('[TapLink] Store config:', this.store.config)
+        // Проверяем, что настройки действительно загружены.
+        console.log('[TapLink] Applied configuration:', this.store.config);
 
-        this.store.config.style.defaultThemeMode ??= 'light'
-        this.store.config.style.pageBackgroundMode ??= 'theme'
-        this.store.config.style.pageBackgroundColor ??= '#f4f6f8'
-        this.store.config.style.pageBackgroundColor2 ??= '#dbeafe'
-        this.store.config.style.pageBackgroundAngle ??= 135
-        this.store.config.style.pageBackgroundOpacity ??= 35
-        this.store.config.style.pageBackgroundPosition ??= 'center'
-        const savedAccent = this.store.config?.style?.accentColor
-        this.accentColorTouched = !!this.store.config?.style?.accentCustom
-        // Переводим сохранённые значения старой галереи на ближайшие новые эффекты.
-        const legacyAnimations = {aurora: 'rainbow', mesh: 'stripes', nebula: 'foil', bloom: 'bubbles', hearts: 'bubbles', stars: 'snow'}
-        const oldAnimation = this.store.config?.style?.backgroundAnimation
-        if (legacyAnimations[oldAnimation]) this.store.config.style.backgroundAnimation = legacyAnimations[oldAnimation]
+        this.accentColorTouched = !!this.store.config.style.accentCustom;
+
+        const legacyAnimations = {
+            aurora: 'rainbow',
+            mesh: 'stripes',
+            nebula: 'foil',
+            bloom: 'bubbles',
+            hearts: 'bubbles',
+            stars: 'snow',
+        };
+
+        const oldAnimation = this.store.config.style.backgroundAnimation;
+
+        if (legacyAnimations[oldAnimation]) {
+            this.store.config.style.backgroundAnimation =
+                legacyAnimations[oldAnimation];
+        }
     },
     mounted() {
         this.isDarkTheme = document.documentElement.getAttribute('data-bs-theme') === 'dark'
@@ -475,7 +639,8 @@ export default {
             const savedMode = window.localStorage.getItem(this.publicThemeStorageKey)
             if (savedMode === 'light' || savedMode === 'dark') this.publicThemeMode = savedMode
             else this.publicThemeMode = this.config.style.defaultThemeMode || 'light'
-        } catch (_) {}
+        } catch (_) {
+        }
         this.applyThemeSettings()
         this.trackPageView()
         this.themeObserver = new MutationObserver(() => {
@@ -488,16 +653,37 @@ export default {
         this.themeObserver?.disconnect()
     },
     watch: {
+        taplink: {
+            handler(value) {
+                this.store.setInitial(value, this.tap_links);
+            },
+            deep: true,
+        },
+
+        tap_links(value) {
+            this.store.setInitial(this.taplink, value);
+        },
+
         'config.style.themeSchemeId': 'applyThemeSettings',
         'config.style.accentColor': 'applyThemeSettings',
-        resolvedDarkTheme() { this.isDarkTheme = this.resolvedDarkTheme },
+
+        resolvedDarkTheme() {
+            this.isDarkTheme = this.resolvedDarkTheme;
+        },
     },
     methods: {
         async handleBackgroundImageUpload(event) {
             const file = event.target.files?.[0]
             if (!file) return
-            if (!file.type.startsWith('image/')) { this.toast = 'Выберите файл изображения'; return }
-            if (file.size > 12 * 1024 * 1024) { this.toast = 'Файл слишком большой. Максимум 12 МБ'; event.target.value = ''; return }
+            if (!file.type.startsWith('image/')) {
+                this.toast = 'Выберите файл изображения';
+                return
+            }
+            if (file.size > 12 * 1024 * 1024) {
+                this.toast = 'Файл слишком большой. Максимум 12 МБ';
+                event.target.value = '';
+                return
+            }
             try {
                 const source = await new Promise((resolve, reject) => {
                     const reader = new FileReader()
@@ -537,7 +723,10 @@ export default {
         togglePublicTheme() {
             this.publicThemeMode = this.resolvedDarkTheme ? 'light' : 'dark'
             this.isDarkTheme = this.publicThemeMode === 'dark'
-            try { window.localStorage.setItem(this.publicThemeStorageKey, this.publicThemeMode) } catch (_) {}
+            try {
+                window.localStorage.setItem(this.publicThemeStorageKey, this.publicThemeMode)
+            } catch (_) {
+            }
         },
         resetPageBackground() {
             const style = this.config.style
@@ -550,7 +739,9 @@ export default {
             style.pageBackgroundPosition = 'center'
             style.backgroundAnimation = 'none'
             this.toast = 'Фон и анимация сброшены. Не забудьте сохранить изменения.'
-            window.setTimeout(() => { this.toast = '' }, 2600)
+            window.setTimeout(() => {
+                this.toast = ''
+            }, 2600)
         },
         async copyIcon(icon) {
             try {
@@ -567,7 +758,9 @@ export default {
                 field.remove()
                 this.toast = copied ? `${icon} скопирована — можно вставлять в текст` : 'Не удалось скопировать символ'
             }
-            window.setTimeout(() => { this.toast = '' }, 2200)
+            window.setTimeout(() => {
+                this.toast = ''
+            }, 2200)
         },
         setAccentColor(color) {
             this.accentColorTouched = true
@@ -593,12 +786,13 @@ export default {
             this.config.style.mutedColor = palette['secondary-color']
             this.applyThemeSettings()
         },
-        async openEditor() {
+        openEditor() {
             this.activeTab = 'editor';
-            try {
-                await this.store.load()
-            } catch (_) {
-            }
+
+            console.log(
+                '[TapLink] Editor opened. Hydrated:',
+                this.store.isHydrated
+            );
         },
         async openAnalytics() {
             this.activeTab = 'analytics'
@@ -606,29 +800,57 @@ export default {
         },
         async trackPageView() {
             try {
-                await axios.post('/api/taplink/track', {event: 'page_view', source: new URLSearchParams(window.location.search).get('utm_source') || undefined, tenant_slug: this.tenant?.slug || undefined})
-            } catch (_) {}
+                await axios.post('/api/taplink/track', {
+                    event: 'page_view',
+                    source: new URLSearchParams(window.location.search).get('utm_source') || undefined,
+                    tenant_slug: this.tenant?.slug || undefined
+                })
+            } catch (_) {
+            }
         },
         trackClick(item, key) {
-            const payload = {event: 'click', link_key: key, label: item?.title || item?.label || item?.buttonText || key, destination: item?.url || '', tenant_slug: this.tenant?.slug || undefined}
+            const payload = {
+                event: 'click',
+                link_key: key,
+                label: item?.title || item?.label || item?.buttonText || key,
+                destination: item?.url || '',
+                tenant_slug: this.tenant?.slug || undefined
+            }
             try {
                 const body = new Blob([JSON.stringify(payload)], {type: 'application/json'})
-                if (navigator.sendBeacon) { navigator.sendBeacon('/api/taplink/track', body); return }
-            } catch (_) {}
-            axios.post('/api/taplink/track', payload).catch(() => {})
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon('/api/taplink/track', body);
+                    return
+                }
+            } catch (_) {
+            }
+            axios.post('/api/taplink/track', payload).catch(() => {
+            })
         },
         async loadAnalytics() {
             this.analyticsLoading = true
-            try { const {data} = await axios.get('/tap-links/analytics', {params: {days: this.analyticsDays}}); this.analytics = data }
-            catch (e) { this.toast = e.response?.data?.message || 'Не удалось загрузить статистику' }
-            finally { this.analyticsLoading = false }
+            try {
+                const {data} = await axios.get('/tap-links/analytics', {params: {days: this.analyticsDays}});
+                this.analytics = data
+            } catch (e) {
+                this.toast = e.response?.data?.message || 'Не удалось загрузить статистику'
+            } finally {
+                this.analyticsLoading = false
+            }
         },
         chartHeight(value) {
             const max = Math.max(1, ...(this.analytics.daily || []).flatMap(x => [Number(x.views) || 0, Number(x.clicks) || 0]))
             return Math.max(value > 0 ? 5 : 0, Math.round((Number(value) / max) * 100))
         },
-        formatDay(value) { return value ? new Date(value + 'T00:00:00').toLocaleDateString('ru-RU', {day: '2-digit', month: '2-digit'}) : '' },
-        deviceLabel(value) { return ({mobile: 'Мобильные', tablet: 'Планшеты', desktop: 'Компьютеры'})[value] || value },
+        formatDay(value) {
+            return value ? new Date(value + 'T00:00:00').toLocaleDateString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit'
+            }) : ''
+        },
+        deviceLabel(value) {
+            return ({mobile: 'Мобильные', tablet: 'Планшеты', desktop: 'Компьютеры'})[value] || value
+        },
         async save() {
             try {
                 const result = await this.store.save();
@@ -754,12 +976,14 @@ export default {
     color: var(--bs-body-color, #172033);
     box-shadow: 0 8px 28px rgba(20, 30, 50, .06);
 }
+
 .tl-cover-settings-head h2 {
     margin: 4px 0 6px;
     font-size: clamp(20px, 3vw, 26px);
     font-weight: 750;
     letter-spacing: -.03em;
 }
+
 .tl-cover-settings-head p,
 .tl-cover-field small {
     display: block;
@@ -767,12 +991,14 @@ export default {
     color: var(--bs-secondary-color, #687386);
     font-size: 13px;
 }
+
 .tl-cover-mode-row {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin: 20px 0;
 }
+
 .tl-cover-option {
     display: inline-flex;
     align-items: center;
@@ -785,11 +1011,13 @@ export default {
     font-size: 13px;
     font-weight: 650;
 }
+
 .tl-cover-presets {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
 }
+
 .tl-cover-preset {
     position: relative;
     min-height: 88px;
@@ -800,6 +1028,7 @@ export default {
     cursor: pointer;
     text-align: left;
 }
+
 .tl-cover-preset span {
     position: absolute;
     right: 9px;
@@ -807,23 +1036,35 @@ export default {
     left: 9px;
     padding: 5px 7px;
     border-radius: 7px;
-    background: rgba(0,0,0,.28);
+    background: rgba(0, 0, 0, .28);
     font-size: 12px;
     font-weight: 700;
 }
+
 .tl-cover-preset.active {
     border-color: var(--bs-primary, #6257e8);
-    box-shadow: 0 0 0 2px rgba(var(--bs-primary-rgb, 98,87,232), .18);
+    box-shadow: 0 0 0 2px rgba(var(--bs-primary-rgb, 98, 87, 232), .18);
 }
+
 .tl-cover-field label {
     display: block;
     margin-bottom: 7px;
     font-size: 13px;
     font-weight: 700;
 }
-.tl-cover-field small { margin-top: 7px; }
-.tl-cover-field textarea { resize: vertical; }
-.tl-cover-preview-wrap { margin-top: 20px; }
+
+.tl-cover-field small {
+    margin-top: 7px;
+}
+
+.tl-cover-field textarea {
+    resize: vertical;
+}
+
+.tl-cover-preview-wrap {
+    margin-top: 20px;
+}
+
 .tl-cover-preview {
     display: flex;
     min-height: 155px;
@@ -838,20 +1079,35 @@ export default {
     background-position: center;
     color: #fff;
 }
+
 .tl-cover-preview span {
     font-size: 10px;
     font-weight: 750;
     letter-spacing: .14em;
 }
+
 .tl-cover-preview strong {
     max-width: 75%;
     font-size: clamp(20px, 4vw, 30px);
     line-height: 1.05;
 }
+
 @media (max-width: 700px) {
-    .tl-cover-settings { padding: 16px; border-radius: 16px; }
-    .tl-cover-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tl-cover-mode-row { flex-direction: column; }
-    .tl-cover-option { width: 100%; }
+    .tl-cover-settings {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .tl-cover-presets {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tl-cover-mode-row {
+        flex-direction: column;
+    }
+
+    .tl-cover-option {
+        width: 100%;
+    }
 }
 </style>

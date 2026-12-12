@@ -49,6 +49,18 @@ function createDefaultConfig() {
 function mergeConfig(saved = {}) {
     const defaults = createDefaultConfig();
 
+    if (typeof saved === 'string') {
+        try {
+            saved = JSON.parse(saved);
+        } catch {
+            saved = {};
+        }
+    }
+
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+        saved = {};
+    }
+
     return {
         ...defaults,
         ...saved,
@@ -70,6 +82,9 @@ function mergeConfig(saved = {}) {
 
         buttons: Array.isArray(saved.buttons) ? saved.buttons : [],
         blocks: Array.isArray(saved.blocks) ? saved.blocks : [],
+
+        published: saved.published ?? defaults.published,
+        quickButtonMode: saved.quickButtonMode ?? defaults.quickButtonMode,
     };
 }
 
@@ -151,11 +166,18 @@ export const useTaplinkStore = defineStore('taplink', {
         },
         // Инициализация из props Vue-компонента
         setInitial(taplink = {}, tapLinks = []) {
+            // Laravel может передавать как непосредственно конфигурацию,
+            // так и конфигурацию во вложенных объектах.
+            const isDirectConfig = taplink &&
+                typeof taplink === 'object' &&
+                ['profile', 'style', 'buttons', 'blocks', 'contacts']
+                    .some(key => Object.prototype.hasOwnProperty.call(taplink, key));
+
             const savedConfig =
                 taplink?.settings?.taplink ||
                 taplink?.taplink ||
                 taplink?.config ||
-                {};
+                (isDirectConfig ? taplink : {});
 
             this.config = mergeConfig(savedConfig);
 
@@ -163,6 +185,10 @@ export const useTaplinkStore = defineStore('taplink', {
             this.links = Array.isArray(tapLinks) ? tapLinks : [];
 
             this.isHydrated = true;
+            this.lastError = null;
+            this.lastSyncAt = new Date().toISOString();
+
+            console.log('[TapLink Store] Configuration initialized:', this.config);
         },
 
         // Загрузка настроек с сервера
@@ -171,54 +197,31 @@ export const useTaplinkStore = defineStore('taplink', {
             this.lastError = null;
 
             try {
-                const response = await axios.get('/tap-links/config');
+                const response = await axios.get('/tenant/taplink/config');
 
-                const data = response.data?.config ?? {};
+                const data = response.data?.config
+                    ?? response.data?.taplink
+                    ?? {};
 
-                this.config = {
-                    ...this.emptyConfig(),
-                    ...data,
-
-                    profile: {
-                        ...this.emptyConfig().profile,
-                        ...(data.profile || {})
-                    },
-
-                    style: {
-                        ...this.emptyConfig().style,
-                        ...(data.style || {})
-                    },
-
-                    contacts: {
-                        ...this.emptyConfig().contacts,
-                        ...(data.contacts || {})
-                    },
-
-                    buttons: Array.isArray(data.buttons)
-                        ? data.buttons
-                        : [],
-
-                    blocks: Array.isArray(data.blocks)
-                        ? data.blocks
-                        : [],
-
-                    published: data.published ?? true,
-
-                    quickButtonMode: data.quickButtonMode ?? 'combined'
-                };
+                this.config = mergeConfig(data);
 
                 this.isHydrated = true;
+                this.lastSyncAt = new Date().toISOString();
+
+                console.log('[TapLink Store] Configuration loaded:', this.config);
 
                 return true;
+
             } catch (error) {
                 this.lastError =
                     error.response?.data?.message ||
                     error.message ||
                     'Ошибка загрузки конфигурации';
 
-                console.error('TapLink load error:', error);
+                console.error('[TapLink Store] Load error:', error);
 
                 return false;
+
             } finally {
                 this.isLoading = false;
             }
