@@ -25,7 +25,7 @@ class TenantController extends Controller
      */
     public function index(Request $request)
     {
-       // $this->authorize('viewAny', Tenant::class);
+        $this->authorize('viewAny', Tenant::class);
 
         $filters = $request->only(['search', 'is_active', 'plan_slug', 'sort_by', 'sort_dir']);
         $perPage = $request->input('per_page', 15);

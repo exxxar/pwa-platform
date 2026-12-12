@@ -19,7 +19,7 @@ use Inertia\Inertia;
 class TenantAuthController extends Controller
 {
 
-    public function serviceWorker(Request $request)
+    public function serviceWorker()
     {
 
         $path = public_path('modified_sw.js');
@@ -32,22 +32,12 @@ class TenantAuthController extends Controller
 
         $currentVersion = config('app.version', '1.0.0');
 
-        // Подставляем версию и slug текущего тенанта в Service Worker.
+        // Заменяем метку на реальную версию из .env
         $content = str_replace('___MY_PROJECT_VERSION___', $currentVersion, $content);
-
-        $tenant = $request->tenant ?? (app()->bound('tenant') ? app('tenant') : null);
-        $tenantCacheKey = $tenant?->slug
-            ? preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $tenant->slug)
-            : 'default';
-        $content = str_replace('___MY_TENANT_CACHE_NAMESPACE___', $tenantCacheKey, $content);
-
-        $pathPrefix = ($request->getHost() === 'mypwa.ru' && $tenant)
-            ? '/t/' . $tenant->slug
-            : '';
 
         return response($content, 200, [
             'Content-Type' => 'application/javascript',
-            'Service-Worker-Allowed' => $pathPrefix . '/pwa/',
+            'Service-Worker-Allowed' => '/pwa/',
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
         ]);
 
@@ -182,7 +172,7 @@ class TenantAuthController extends Controller
     public function handlerShopLanding(Request $request)
     {
 
-        $tenant = $request->tenant;
+        $tenant = $request->tanant;
         \Illuminate\Support\Facades\Session::put("tenant", $tenant->name ?? null);
 
         $tenantUser = Auth::guard('tenant')->user();
@@ -351,20 +341,10 @@ class TenantAuthController extends Controller
         return $data;
     }
 
-    public function manifest(Request $request, ?string $tenantSlug = null)
+    public function manifest($tenantSlug)
     {
-        // На поддоменах tenant приходит из TenantResolver, а в режиме /t/{slug}
-        // он также передан route-параметром. Не доверяем только параметру URL.
-        $tenant = $request->tenant
-            ?? (app()->bound('tenant') ? app('tenant') : null)
-            ?? ($tenantSlug ? Tenant::where('slug', $tenantSlug)->first() : null);
-
-        abort_unless($tenant, 404, 'Tenant not found');
-
-        $baseUrl = $request->getSchemeAndHttpHost();
-        $pathPrefix = ($request->getHost() === 'mypwa.ru')
-            ? '/t/' . $tenant->slug
-            : '';
+        $tenant = Tenant::where('slug', $tenantSlug)->firstOrFail();
+        $baseUrl = request()->getSchemeAndHttpHost();
 
         $tenantIconBase = "{$baseUrl}/storage/tenants/{$tenant->id}/icons";
         $tenantScreenshotBase = "{$baseUrl}/storage/tenants/{$tenant->id}/screenshots";
@@ -475,11 +455,11 @@ class TenantAuthController extends Controller
         }
 
         $manifest = [
-            "id" => "{$pathPrefix}/pwa/{$tenant->slug}/",
+            "id" => "/pwa/{$tenant->slug}/",
             "name" => $pwa['name'] ?? $tenant->name,
             "short_name" => $pwa['short_name'] ?? $tenant->short_name ?? $tenant->name,
-            "start_url" => "{$pathPrefix}/pwa/#/catalog?source=pwa",
-            "scope" => "{$pathPrefix}/pwa/",
+            "start_url" => "/pwa/#/catalog?source=pwa",
+            "scope" => "/pwa/",
             "display" => $pwa['display'] ?? 'standalone',
             "display_override" => ["standalone", "minimal-ui"],
             "orientation" => $pwa['orientation'] ?? 'portrait',
@@ -489,8 +469,8 @@ class TenantAuthController extends Controller
             "description" => $pwa['description'] ?? $tenant->description ?? "Официальное приложение {$tenant->name}",
             "categories" => $pwa['categories'] ?? ["shopping", "food", "business"],
             "protocol_handlers" => [
-                ["protocol" => "mailto", "url" => "{$pathPrefix}/pwa/compose?to=%s"],
-                ["protocol" => "web+tel", "url" => "{$pathPrefix}/pwa/call?number=%s"]
+                ["protocol" => "mailto", "url" => "/pwa/compose?to=%s"],
+                ["protocol" => "web+tel", "url" => "/pwa/call?number=%s"]
             ],
             "icons" => $manifestIcons,
             "screenshots" => $manifestScreenshots,

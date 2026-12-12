@@ -24,7 +24,7 @@ class PermissionController extends Controller
      */
     public function index(Request $request)
     {
-
+        $this->authorize('viewAny', Permission::class);
 
         $filters = $request->only(['search']);
         $permissions = $this->permissionService->getPermissions($filters);
@@ -37,6 +37,7 @@ class PermissionController extends Controller
      */
     public function store(StorePermissionRequest $request)
     {
+        $this->authorize('create', Permission::class);
 
         $permission = $this->permissionService->createPermission($request->validated());
 
@@ -50,7 +51,7 @@ class PermissionController extends Controller
      */
     public function show(Permission $permission)
     {
-
+        $this->authorize('view', $permission);
 
         return new PermissionResource($permission);
     }
@@ -60,7 +61,7 @@ class PermissionController extends Controller
      */
     public function update(UpdatePermissionRequest $request, Permission $permission)
     {
-
+        $this->authorize('update', $permission);
 
         $permission = $this->permissionService->updatePermission($permission, $request->validated());
 
@@ -72,7 +73,7 @@ class PermissionController extends Controller
      */
     public function destroy(Permission $permission)
     {
-
+        $this->authorize('delete', $permission);
 
         $this->permissionService->deletePermission($permission);
 

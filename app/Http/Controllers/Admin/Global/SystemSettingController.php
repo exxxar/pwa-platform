@@ -21,7 +21,7 @@ class SystemSettingController extends Controller
      */
     public function index(Request $request)
     {
-
+        $this->authorize('view', 'system-settings');
 
         $settings = $this->settingService->getAllSettings();
 
@@ -36,6 +36,7 @@ class SystemSettingController extends Controller
      */
     public function update(UpdateSystemSettingsRequest $request)
     {
+        $this->authorize('update', 'system-settings');
 
         $this->settingService->updateSettings($request->validated());
 
@@ -50,6 +51,7 @@ class SystemSettingController extends Controller
      */
     public function clearCache(Request $request)
     {
+        $this->authorize('clearCache', 'system-settings');
 
         $this->settingService->clearCache();
 

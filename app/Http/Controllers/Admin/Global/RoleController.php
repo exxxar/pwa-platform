@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Global\StoreRoleRequest;
 use App\Http\Requests\Admin\Global\UpdateRoleRequest;
 use App\Http\Resources\Admin\RoleResource;
-use App\Models\Admin\Role;
+use App\Models\Role;
 use App\Services\Admin\Global\RoleService;
 use Illuminate\Http\Request;
 
@@ -24,7 +24,7 @@ class RoleController extends Controller
      */
     public function index(Request $request)
     {
-
+        $this->authorize('viewAny', Role::class);
 
         $roles = $this->roleService->getRoles();
 
@@ -36,7 +36,7 @@ class RoleController extends Controller
      */
     public function store(StoreRoleRequest $request)
     {
-
+        $this->authorize('create', Role::class);
 
         $role = $this->roleService->createRole($request->validated());
 
@@ -62,7 +62,7 @@ class RoleController extends Controller
      */
     public function update(UpdateRoleRequest $request, Role $role)
     {
-
+        $this->authorize('update', $role);
 
         $role = $this->roleService->updateRole($role, $request->validated());
 
@@ -74,7 +74,7 @@ class RoleController extends Controller
      */
     public function destroy(Role $role)
     {
-
+        $this->authorize('delete', $role);
 
         $this->roleService->deleteRole($role);
 
