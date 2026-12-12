@@ -199,7 +199,7 @@ class TenantTapLinkController extends Controller
             'taplink' => $next,
         ]);
     }
-s
+
 
 
     /**
