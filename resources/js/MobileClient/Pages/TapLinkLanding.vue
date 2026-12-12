@@ -446,7 +446,15 @@ export default {
         },
     },
     created() {
+        console.log('[TapLink] Inertia props:', {
+            taplink: this.taplink,
+            tap_links: this.tap_links,
+        })
+
         this.store.setInitial(this.taplink, this.tap_links)
+
+        console.log('[TapLink] Store config:', this.store.config)
+
         this.store.config.style.defaultThemeMode ??= 'light'
         this.store.config.style.pageBackgroundMode ??= 'theme'
         this.store.config.style.pageBackgroundColor ??= '#f4f6f8'

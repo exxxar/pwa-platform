@@ -44,7 +44,7 @@ class TenantTapLinkController extends Controller
             }])
             ->firstOrFail();
 
-        // Получаем meta тенанта.
+        // Получаем meta.
         $meta = $tenant->meta ?? [];
 
         if (is_string($meta)) {
@@ -60,21 +60,19 @@ class TenantTapLinkController extends Controller
             $config = [];
         }
 
-        // Удаляем устаревший вложенный дубликат.
+        // Поддерживаем старый формат:
+        // { config: { profile: ..., style: ..., blocks: ... } }
         if (
+            !isset($config['profile']) &&
             isset($config['config']) &&
-            is_array($config['config']) &&
-            (
-                isset($config['profile']) ||
-                isset($config['style']) ||
-                isset($config['blocks']) ||
-                isset($config['buttons'])
-            )
+            is_array($config['config'])
         ) {
+            $config = $config['config'];
+        } elseif (isset($config['config'])) {
+            // Удаляем исторический дубликат.
             unset($config['config']);
         }
 
-        // Получаем пользователя.
         $user = Auth::guard('tenant')->user();
 
         Inertia::setRootView('mobile');
@@ -82,11 +80,7 @@ class TenantTapLinkController extends Controller
         return Inertia::render('TapLinkLanding', [
             'tenant' => $tenant,
             'tenant_user' => $user,
-
-            // Конфигурация TapLink.
             'taplink' => $config,
-
-            // Отдельно передаём активные ссылки.
             'tap_links' => $tenant->tapLinks,
         ]);
     }
