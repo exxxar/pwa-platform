@@ -31,21 +31,63 @@ class TenantTapLinkController extends Controller
     /**
      * 🌐 ФРОНТЕНД: Получение данных для публичной страницы Taplink
      */
+    /**
+     * ФРОНТЕНД: Получение данных для публичной страницы TapLink.
+     */
     public function landing($slug)
     {
-        $user = Auth::guard('tenant')->user();
-
         $tenant = Tenant::where('slug', $slug)
             ->with(['tapLinks' => function ($query) {
-                $query->where('is_active', true)->orderBy('sort_order', 'asc');
+                $query
+                    ->where('is_active', true)
+                    ->orderBy('sort_order', 'asc');
             }])
             ->firstOrFail();
 
-        Inertia::setRootView("mobile");
+        // Получаем meta тенанта.
+        $meta = $tenant->meta ?? [];
+
+        if (is_string($meta)) {
+            $meta = json_decode($meta, true) ?? [];
+        }
+
+        // Получаем конфигурацию TapLink.
+        $config = is_array($meta)
+            ? ($meta['taplink'] ?? [])
+            : [];
+
+        if (!is_array($config)) {
+            $config = [];
+        }
+
+        // Удаляем устаревший вложенный дубликат.
+        if (
+            isset($config['config']) &&
+            is_array($config['config']) &&
+            (
+                isset($config['profile']) ||
+                isset($config['style']) ||
+                isset($config['blocks']) ||
+                isset($config['buttons'])
+            )
+        ) {
+            unset($config['config']);
+        }
+
+        // Получаем пользователя.
+        $user = Auth::guard('tenant')->user();
+
+        Inertia::setRootView('mobile');
 
         return Inertia::render('TapLinkLanding', [
             'tenant' => $tenant,
-            'tenant_user' => $user
+            'tenant_user' => $user,
+
+            // Конфигурация TapLink.
+            'taplink' => $config,
+
+            // Отдельно передаём активные ссылки.
+            'tap_links' => $tenant->tapLinks,
         ]);
     }
 
