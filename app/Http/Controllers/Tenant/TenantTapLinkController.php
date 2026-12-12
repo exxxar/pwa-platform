@@ -22,7 +22,7 @@ class TenantTapLinkController extends Controller
     /**
      * 🌐 ФРОНТЕНД: Получение данных для публичной страницы Taplink
      */
-    public function index($slug)
+    public function landing($slug)
     {
         $user = Auth::guard('tenant')->user();
 
