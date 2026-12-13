@@ -218,45 +218,51 @@ class TenantAuthController extends Controller
 
 
 
-
     public function handler(
-        Request $request, // 🆕 Добавляем Request
-        string $tenant,
+        Request $request,
         ChatService $chatService,
         BasketService $basketService,
-        ProductService $productService
+        ProductService $productService,
+        ?string $any = null
     ) {
-        if (empty($tenant) || !preg_match('/^[a-zA-Z0-9_-]+$/', $tenant)) {
+        // Получаем тенант из контекста TenantResolver.
+        $tenantModel = $request->attributes->get('tenant');
+
+        if (!$tenantModel && app()->bound('tenant')) {
+            $tenantModel = app('tenant');
+        }
+
+        // Последний резервный вариант — авторизованный пользователь.
+        if (!$tenantModel) {
+            $tenantUser = Auth::guard('tenant')->user();
+            $tenantModel = $tenantUser?->tenant;
+        }
+
+        if (!$tenantModel) {
             return redirect()->route('public.landing');
         }
 
-        $tenantModel = Tenant::query()->where('slug', $tenant)->first();
+        // Сохраняем объект тенанта в сессии.
+        Session::put('tenant', $tenantModel);
 
-        if (is_null($tenantModel)) {
-            return redirect()->route('public.landing')->with('requested_slug', $tenant);
-        }
-
-        Session::put("tenant", $tenantModel);
-
-        // 🆕 1. ПЕРЕХВАТ РЕФЕРАЛЬНОГО КОДА
+        // Перехват реферального кода.
         $refCode = $request->query('ref');
         $hasPendingReferral = false;
 
         if ($refCode) {
-            // Сохраняем в сессию, чтобы использовать при реальной авторизации/создании
             Session::put('pending_referral_code', $refCode);
             $hasPendingReferral = true;
-
-            // Опционально: очищаем URL от ?ref=..., чтобы ссылка выглядела аккуратно при шеринге
-            // Но для Inertia лучше просто оставить как есть, фронтенд сам разберется.
         }
 
-        $rawDisabled = $tenantModel->settings["is_disabled"] ?? false;
+        $rawDisabled = $tenantModel->settings['is_disabled'] ?? false;
 
         $isDisabled = match (true) {
             is_bool($rawDisabled) => $rawDisabled,
-            is_string($rawDisabled) => in_array(strtolower($rawDisabled), ['true', '1', 'yes', 'on']),
-            is_numeric($rawDisabled) => (int)$rawDisabled === 1,
+            is_string($rawDisabled) => in_array(
+                strtolower($rawDisabled),
+                ['true', '1', 'yes', 'on']
+            ),
+            is_numeric($rawDisabled) => (int) $rawDisabled === 1,
             default => false,
         };
 
@@ -275,15 +281,15 @@ class TenantAuthController extends Controller
             $productService
         );
 
-        Inertia::setRootView("mobile");
+        Inertia::setRootView('mobile');
 
         if ($isDisabled && !$isAdmin) {
             return Inertia::render('Public/MaintenancePage', [
                 'tenant' => $tenantModel,
                 'tenant_user' => $tenantUser,
                 'initial_data' => $initialData,
-                'has_pending_referral' => $hasPendingReferral, // 🆕 Передаем во фронтенд
-                'referral_code' => $refCode, // 🆕 Передаем сам код
+                'has_pending_referral' => $hasPendingReferral,
+                'referral_code' => $refCode,
             ]);
         }
 
@@ -291,8 +297,8 @@ class TenantAuthController extends Controller
             'tenant' => $tenantModel,
             'tenant_user' => $tenantUser,
             'initial_data' => $initialData,
-            'has_pending_referral' => $hasPendingReferral, // 🆕 Передаем во фронтенд
-            'referral_code' => $refCode, // 🆕 Передаем сам код
+            'has_pending_referral' => $hasPendingReferral,
+            'referral_code' => $refCode,
         ]);
     }
 
