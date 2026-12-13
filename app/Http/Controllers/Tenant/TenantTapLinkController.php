@@ -66,27 +66,26 @@ class TenantTapLinkController extends Controller
         abort(404, 'Тенант не определён');
     }
 
-    /**
-     * 🌐 ФРОНТЕНД: Получение данных для публичной страницы Taplink
-     */
-    /**
-     * ФРОНТЕНД: Получение данных для публичной страницы TapLink.
-     */
-    public function landing(Request $request, $slug)
-    {
 
-        $tenant = Tenant::where('slug', $slug)
-            ->with(['tapLinks' => function ($query) {
+    /**
+     * Получение данных для публичной страницы TapLink.
+     */
+    public function landing(Request $request)
+    {
+        // Получаем текущего тенанта из общего контекста.
+        $tenant = $this->getCurrentTenant($request);
+
+        // Загружаем активные ссылки.
+        $tenant->load([
+            'tapLinks' => function ($query) {
                 $query
                     ->where('is_active', true)
                     ->orderBy('sort_order', 'asc');
-            }])
-            ->firstOrFail();
-
+            }
+        ]);
 
         // Получаем meta.
         $meta = $tenant->meta ?? [];
-
 
         if (is_string($meta)) {
             $meta = json_decode($meta, true) ?? [];
@@ -110,21 +109,17 @@ class TenantTapLinkController extends Controller
         ) {
             $config = $config['config'];
         } elseif (isset($config['config'])) {
-            // Удаляем исторический дубликат.
             unset($config['config']);
         }
 
-
+        // Получаем авторизованного пользователя.
         $user = Auth::guard('tenant')->user();
 
         if ($user) {
             $user->loadMissing('tenant');
         }
 
-
         Inertia::setRootView('mobile');
-
-
 
         return Inertia::render('TapLinkLanding', [
             'tenant' => $tenant,
@@ -133,6 +128,7 @@ class TenantTapLinkController extends Controller
             'tap_links' => $tenant->tapLinks,
         ]);
     }
+
 
     /**
      * Получение конфигурации TapLink.
