@@ -3,98 +3,177 @@
 namespace App\Http\Middleware\Tenant;
 
 use App\Models\Tenant\Tenant;
+use App\Models\Tenant\TenantUser;
 use Closure;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\Response;
 
 class TenantResolver
 {
-    public function handle($request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
         $host = $request->getHost();
         $systemDomains = config('tenant_domains.system_domains', []);
 
-        // ---------------------------------------------------------
-        // 0. ПРОВЕРКА СЛУЖЕБНЫХ ДОМЕНОВ
-        // Пропускаем запросы на системные домены без поиска тенанта.
-        // В режиме отладки (APP_DEBUG) проверка игнорируется, чтобы
-        // можно было полноценно тестировать тенантов локально.
-        // ---------------------------------------------------------
-        if (in_array($host, $systemDomains) && !(env("APP_DEBUG") ?? false)) {
-            return $next($request);
+        $routeTenant = $request->route('tenant');
+        $tenant = null;
+
+        // 1. Явный параметр маршрута: /t/{tenant}
+        if (is_string($routeTenant) && $routeTenant !== '') {
+            $tenant = Tenant::query()
+                ->where('slug', $routeTenant)
+                ->first();
         }
 
-        if (env("APP_DEBUG") ?? false) {
-            $tenantName = env("TEST_PWA_NAME") ?? 'test';
-            if ($request->route()) {
-                $request->route()->setParameter('tenant', $tenantName);
-            }
-            $tenant = Tenant::where('slug', $tenantName)->first();
-        } else {
-            $tenant = $this->resolveTenant($request);
-        }
-
+        // 2. Собственный домен из domain_mapping.
         if (!$tenant) {
-            abort(404, 'Tenant not found');
+            $customDomains = config('tenant_domains.domain_mapping', []);
+            $mappedSlug = $customDomains[$host] ?? null;
+
+            if (is_string($mappedSlug) && $mappedSlug !== '') {
+                $tenant = Tenant::query()
+                    ->where('slug', $mappedSlug)
+                    ->first();
+            }
         }
 
-        // === ИСПРАВЛЕНИЕ ЗДЕСЬ ===
-        if ($request->route()) {
+        // 3. Поддомен: {tenant}.mydomain.ru.
+        if (!$tenant && !in_array($host, $systemDomains, true)) {
+            if (!filter_var($host, FILTER_VALIDATE_IP)) {
+                $parts = explode('.', $host);
+
+                if (count($parts) > 2) {
+                    $tenant = Tenant::query()
+                        ->where('slug', $parts[0])
+                        ->first();
+                }
+            }
+        }
+
+        // 4. Интеграционный заголовок.
+        if (!$tenant) {
+            $tenant = $this->resolveFromIntegrationHeader($request);
+        }
+
+        // 5. Старый формат URL: /{tenant}/...
+        if (!$tenant && !in_array($host, $systemDomains, true)) {
+            $slug = $request->segment(1);
+
+            if ($slug && $slug !== 't') {
+                $tenant = Tenant::query()
+                    ->where('slug', $slug)
+                    ->first();
+            }
+        }
+
+        // 6. Локальный fallback.
+        if (!$tenant && config('app.debug')) {
+            $testSlug = config('tenant.test_slug')
+                ?: env('TEST_PWA_NAME', 'test');
+
+            if ($testSlug) {
+                $tenant = Tenant::query()
+                    ->where('slug', $testSlug)
+                    ->first();
+            }
+        }
+
+        // 7. Если тенант не найден — направляем на создание.
+        if (!$tenant) {
+            $routeName = $request->route()?->getName();
+
+            Log::debug('TenantResolver: tenant was not resolved', [
+                'host' => $host,
+                'path' => $request->path(),
+                'route_name' => $routeName,
+                'route_tenant' => $routeTenant,
+                'has_integration_header' => $request->hasHeader('X-Integration-Auth'),
+            ]);
+
+            // Не допускаем бесконечный редирект на страницу создания.
+            if ($routeName === 'tenant.create') {
+                return $next($request);
+            }
+
+            // Для API-запросов возвращаем JSON-ошибку.
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Тенант не определён',
+                    'redirect' => Route::has('tenant.create')
+                        ? route('tenant.create')
+                        : null,
+                ], 404);
+            }
+
+            if (Route::has('tenant.create')) {
+                return redirect()->route('tenant.create');
+            }
+
+            abort(404, 'Тенант не определён. Маршрут tenant.create не зарегистрирован.');
+        }
+
+        // 8. Сохраняем единый контекст тенанта.
+        if ($request->route() && $request->route('tenant')) {
             $request->route()->setParameter('tenant', $tenant->slug);
         }
-        // =========================
 
-        // Сохраняем tenant в контейнер (для доступа через app('tenant'))
         app()->instance('tenant', $tenant);
 
-        // Делаем доступным через request (самый надежный способ)
+        $request->attributes->set('tenant', $tenant);
         $request->tenant = $tenant;
 
         return $next($request);
     }
 
-    private function resolveTenant($request): ?Tenant
+    /**
+     * Разрешение тенанта через X-Integration-Auth.
+     *
+     * Формат: base64("tenant_id:user_uuid")
+     */
+    private function resolveFromIntegrationHeader(Request $request): ?Tenant
     {
-        $host = $request->getHost();
+        $header = $request->header('X-Integration-Auth');
 
-        // ---------------------------------------------------------
-        // 1. ПРОВЕРКА КАСТОМНЫХ ДОМЕНОВ ИЗ КОНФИГА
-        // ---------------------------------------------------------
-        $customDomains = config('tenant_domains.domain_mapping', []);
-
-        if (array_key_exists($host, $customDomains)) {
-            $slug = $customDomains[$host];
-            $tenant = Tenant::where('slug', $slug)->first();
-
-            if ($tenant) {
-                return $tenant;
-            }
+        if (!is_string($header) || $header === '') {
+            return null;
         }
 
-        // ---------------------------------------------------------
-        // 2. СТАНДАРТНАЯ ЛОГИКА: Поддомены
-        // (Убрана жесткая проверка на localhost/127.0.0.1, так как
-        // теперь они обрабатываются глобально через system_domains)
-        // ---------------------------------------------------------
-        if (!filter_var($host, FILTER_VALIDATE_IP)) {
-            $parts = explode('.', $host);
+        $decoded = base64_decode($header, true);
 
-            if (count($parts) > 2) {
-                $slug = $parts[0];
-
-                if ($tenant = Tenant::where('slug', $slug)->first()) {
-                    return $tenant;
-                }
-            }
+        if ($decoded === false || !str_contains($decoded, ':')) {
+            return null;
         }
 
-        // ---------------------------------------------------------
-        // 3. ФАЛЛБЭК: Первый сегмент URL
-        // ---------------------------------------------------------
-        $slug = $request->segment(1);
-        if ($slug) {
-            return Tenant::where('slug', $slug)->first();
+        [$tenantId, $userUuid] = explode(':', $decoded, 2);
+
+        if (!ctype_digit($tenantId) || trim($userUuid) === '') {
+            return null;
         }
 
-        return null;
+        // Ищем тенанта.
+        $tenant = Tenant::query()->find((int) $tenantId);
+
+        if (!$tenant) {
+            return null;
+        }
+
+        // Проверяем, что UUID принадлежит указанному тенанту.
+        $userExists = TenantUser::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('uuid', $userUuid)
+            ->exists();
+
+        if (!$userExists) {
+            Log::warning('TenantResolver: invalid X-Integration-Auth context', [
+                'tenant_id' => $tenant->id,
+            ]);
+
+            return null;
+        }
+
+        return $tenant;
     }
 }

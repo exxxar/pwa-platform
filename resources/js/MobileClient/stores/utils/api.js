@@ -1,61 +1,130 @@
-import axios from 'axios'
+
+/**
+ * API helper
+ *
+ * Поддерживает:
+ * - Path-based tenants: domain.ru/t/{slug}
+ * - Subdomain tenants
+ * - Custom domains
+ * - Глобальные Axios interceptors из bootstrap.js
+ */
 
 /**
  * Возвращает префикс тенанта для path-based адреса:
- * mypwa.ru/t/{slug} -> /t/{slug}
+ * domain.ru/t/{slug} -> /t/{slug}
+ *
  * Для поддоменов и кастомных доменов возвращает пустую строку.
  */
 function getTenantPathPrefix() {
-    const match = window.location.pathname.match(/^\/t\/([^/]+)(?:\/|$)/)
-    return match ? `/t/${match[1]}` : ''
+    const match = window.location.pathname.match(/^\/t\/([^/]+)(?:\/|$)/);
+
+    return match ? `/t/${match[1]}` : '';
 }
 
 /**
  * Добавляет /t/{slug} к локальным URL запросов.
+ *
  * Абсолютные внешние URL и уже дополненные URL не меняются.
  */
 function resolveTenantUrl(url) {
-    if (typeof url !== 'string' || !url) return url
+    if (typeof url !== 'string' || !url) {
+        return url;
+    }
 
-    const prefix = getTenantPathPrefix()
-    if (!prefix) return url
+    const prefix = getTenantPathPrefix();
+
+    if (!prefix) {
+        return url;
+    }
 
     // Не меняем абсолютные и protocol-relative URL.
-    if (/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(url)) return url
+    if (/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(url)) {
+        return url;
+    }
 
     // Не добавляем префикс повторно.
-    if (url === prefix || url.startsWith(`${prefix}/`) || url.startsWith(`${prefix}?`) || url.startsWith(`${prefix}#`)) {
-        return url
+    if (
+        url === prefix ||
+        url.startsWith(`${prefix}/`) ||
+        url.startsWith(`${prefix}?`) ||
+        url.startsWith(`${prefix}#`)
+    ) {
+        return url;
     }
 
-    // Все root-relative и обычные относительные локальные URL направляем в тенанта.
-    return `${prefix}/${url.replace(/^\/+/, '')}`
+    // Добавляем префикс тенанта.
+    return `${prefix}/${url.replace(/^\/+/, '')}`;
 }
 
-export async function apiRequest(url, method, payload = {}, options = {}) {
-    const data = { ...payload }
-
-    // Интеграционная авторизация — добавляем заголовок, только если данные доступны.
-    const tenantId = window.Tenant?.id
-    const tenantUserUuid = window.TenantUser?.uuid
-    const integrationHeaders = {}
-
-    if (tenantId != null && tenantUserUuid) {
-        integrationHeaders['X-Integration-Auth'] = btoa(`${tenantId}:${tenantUserUuid}`)
+/**
+ * Выполняет API-запрос.
+ *
+ * @param {string} url
+ * @param {string} method
+ * @param {object|FormData} payload
+ * @param {object} options
+ * @returns {Promise}
+ */
+export async function apiRequest(
+    url,
+    method = 'GET',
+    payload = {},
+    options = {}
+) {
+    if (!window.axios) {
+        throw new Error(
+            'Axios не инициализирован. Проверь импорт bootstrap.js.'
+        );
     }
 
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
-    const headers = {
-        ...(options.headers || {}),
-        ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
-        ...integrationHeaders,
-    }
+    const isFormData = payload instanceof FormData;
 
-    return axios({
+    const config = {
         ...options,
-        method,
+        method: method.toUpperCase(),
         url: resolveTenantUrl(url),
-        data,
-        headers,
-    })
+
+        // GET/HEAD не должны отправлять payload в body.
+        ...(method.toUpperCase() === 'GET' || method.toUpperCase() === 'HEAD'
+            ? { params: { ...(options.params || {}), ...payload } }
+            : { data: payload }),
+
+        headers: {
+            ...(options.headers || {})
+        }
+    };
+
+    // Для FormData браузер должен самостоятельно сформировать boundary.
+    if (isFormData && config.headers['Content-Type']) {
+        delete config.headers['Content-Type'];
+    }
+
+    return window.axios(config);
 }
+
+/**
+ * Вспомогательные методы API.
+ */
+export const api = {
+    get(url, params = {}, options = {}) {
+        return apiRequest(url, 'GET', params, options);
+    },
+
+    post(url, data = {}, options = {}) {
+        return apiRequest(url, 'POST', data, options);
+    },
+
+    put(url, data = {}, options = {}) {
+        return apiRequest(url, 'PUT', data, options);
+    },
+
+    patch(url, data = {}, options = {}) {
+        return apiRequest(url, 'PATCH', data, options);
+    },
+
+    delete(url, data = {}, options = {}) {
+        return apiRequest(url, 'DELETE', data, options);
+    }
+};
+
+export default apiRequest;

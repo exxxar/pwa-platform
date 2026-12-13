@@ -22,6 +22,14 @@ class TenantUserResolver
 
     public function handle(Request $request, Closure $next): Response
     {
+        Log::debug('TENANT USER RESOLVER CHECK', [
+            'tenant_bound' => app()->bound('tenant'),
+            'container_tenant' => app()->bound('tenant')
+                ? app('tenant')?->id
+                : null,
+            'request_tenant' => $request->attributes->get('tenant')?->id,
+        ]);
+
         $tenant = $request->tenant;
 
         if (!$tenant) {
@@ -34,6 +42,7 @@ class TenantUserResolver
             // ✅ Обеспечиваем наличие кода и для уже авторизованных
             $this->ensureUserHasReferralCode($tempUser);
             $this->handleReferralCodeForExistingUser($request);
+
             return $next($request);
         }
 

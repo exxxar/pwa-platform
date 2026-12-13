@@ -7,6 +7,7 @@ use App\Models\Tenant\Tenant;
 use App\Models\Tenant\TenantTapLink;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 use Inertia\Inertia;
 
 class TenantTapLinkController extends Controller
@@ -17,15 +18,52 @@ class TenantTapLinkController extends Controller
     /**
      * Получение текущего тенанта.
      */
-    private function getCurrentTenant()
+    /**
+     * Получение текущего тенанта.
+     */
+    private function getCurrentTenant($request)
     {
+        // 1. Из Request attributes (TenantResolver)
+        $tenant = $request->attributes->get('tenant');
+
+
+        if ($tenant instanceof \App\Models\Tenant\Tenant) {
+            return $tenant;
+        }
+
+        // 2. Из контейнера Laravel
+        if (app()->bound('tenant')) {
+            $tenant = app('tenant');
+
+
+            if ($tenant instanceof \App\Models\Tenant\Tenant) {
+                return $tenant;
+            }
+        }
+
+        // 3. Из параметра маршрута
+        $routeTenant = $request->route('tenant');
+
+        if ($routeTenant instanceof \App\Models\Tenant\Tenant) {
+            return $routeTenant;
+        }
+
+        if (is_string($routeTenant) && $routeTenant !== '') {
+            $tenant = \App\Models\Tenant\Tenant::where('slug', $routeTenant)->first();
+
+            if ($tenant) {
+                return $tenant;
+            }
+        }
+
+        // 4. Последний резерв — авторизованный пользователь
         $user = Auth::guard('tenant')->user();
 
-        $tenant = $user?->tenant;
+        if ($user && $user->tenant) {
+            return $user->tenant;
+        }
 
-        abort_unless($tenant, 404, 'Тенант не определён');
-
-        return $tenant;
+        abort(404, 'Тенант не определён');
     }
 
     /**
@@ -34,8 +72,9 @@ class TenantTapLinkController extends Controller
     /**
      * ФРОНТЕНД: Получение данных для публичной страницы TapLink.
      */
-    public function landing($slug)
+    public function landing(Request $request, $slug)
     {
+
         $tenant = Tenant::where('slug', $slug)
             ->with(['tapLinks' => function ($query) {
                 $query
@@ -44,8 +83,10 @@ class TenantTapLinkController extends Controller
             }])
             ->firstOrFail();
 
+
         // Получаем meta.
         $meta = $tenant->meta ?? [];
+
 
         if (is_string($meta)) {
             $meta = json_decode($meta, true) ?? [];
@@ -73,9 +114,17 @@ class TenantTapLinkController extends Controller
             unset($config['config']);
         }
 
+
         $user = Auth::guard('tenant')->user();
 
+        if ($user) {
+            $user->loadMissing('tenant');
+        }
+
+
         Inertia::setRootView('mobile');
+
+
 
         return Inertia::render('TapLinkLanding', [
             'tenant' => $tenant,
@@ -88,9 +137,9 @@ class TenantTapLinkController extends Controller
     /**
      * Получение конфигурации TapLink.
      */
-    public function getConfig()
+    public function getConfig(Request $request)
     {
-        $tenant = $this->getCurrentTenant();
+        $tenant = $this->getCurrentTenant($request);
 
         $meta = $tenant->meta ?? [];
 
@@ -131,9 +180,11 @@ class TenantTapLinkController extends Controller
      */
     private function persistTaplinkConfig(Request $request)
     {
-        $tenant = $this->getCurrentTenant();
+        $tenant = $this->getCurrentTenant($request);
 
         $payload = $request->all();
+
+
 
         unset($payload['_token']);
 
@@ -185,6 +236,8 @@ class TenantTapLinkController extends Controller
             ]
         )->validate();
 
+
+
         // Получаем существующие meta.
         $meta = $tenant->meta ?? [];
 
@@ -202,6 +255,8 @@ class TenantTapLinkController extends Controller
         if (!is_array($current)) {
             $current = [];
         }
+
+
 
         // Убираем старый вложенный дубликат из ранее сохранённых данных.
         if (
@@ -234,6 +289,8 @@ class TenantTapLinkController extends Controller
             }
         }
 
+
+
         // Массивы кнопок и блоков заменяем полностью.
         // Это важно: удалённые пользователем элементы не должны возвращаться.
         foreach (['buttons', 'blocks'] as $section) {
@@ -245,8 +302,14 @@ class TenantTapLinkController extends Controller
         // Сохраняем только TapLink, не затрагивая seo и другие meta.
         $meta['taplink'] = $next;
 
+
+
         $tenant->meta = $meta;
+
+
         $tenant->save();
+
+
 
         return response()->json([
             'success' => true,
@@ -264,6 +327,7 @@ class TenantTapLinkController extends Controller
      */
     public function saveConfig(Request $request)
     {
+
         return $this->persistTaplinkConfig($request);
     }
 

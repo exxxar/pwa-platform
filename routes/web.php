@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\Global\TenantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicLandingController;
 use App\Http\Controllers\Tenant\PaymentCallbackController;
@@ -17,6 +18,12 @@ use Inertia\Inertia;
 | contains the "web" middleware group. Now create something great!
 |
 */
+
+Route::get('/create-tenant', [TenantController::class, 'create'])
+    ->name('tenant.create');
+
+Route::post('/create-tenant', [TenantController::class, 'store'])
+    ->name('tenant.store');
 
 
 Route::view('/maintenance', 'pages.maintenance')

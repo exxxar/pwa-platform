@@ -411,9 +411,16 @@ class TenantUser extends Authenticatable
     /**
      * Получить реферальную ссылку
      */
-    public function getReferralLinkAttribute(): string
+    public function getReferralLinkAttribute(): ?string
     {
-        $tenant = app('tenant');
+        $tenant = $this->relationLoaded('tenant')
+            ? $this->getRelation('tenant')
+            : $this->tenant()->first();
+
+        if (!$tenant || !$tenant->slug || !$this->referral_code) {
+            return null;
+        }
+
         return url("/{$tenant->slug}?ref={$this->referral_code}");
     }
 

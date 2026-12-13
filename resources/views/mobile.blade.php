@@ -1,5 +1,7 @@
 @php
+
     $tenant = \Illuminate\Support\Facades\Session::get("tenant");
+
 
     $seo = $tenant["settings"]["seo"] ?? [];
 @endphp
