@@ -409,7 +409,6 @@ export default {
             return this.store.config
         },
         canEdit() {
-            return true
             const u = this.tenant_user;
             return !!u && (u.is_admin || u.is_vip || u.can_edit_taplink || u.is_super_admin)
         },
