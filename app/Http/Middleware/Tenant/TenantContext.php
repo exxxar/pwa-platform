@@ -11,10 +11,24 @@ class TenantContext
 {
     public function handle(Request $request, Closure $next)
     {
-        $host = $request->getHost();
+        $host = strtolower($request->getHost());
 
-        URL::forceScheme('https');
-        URL::forceRootUrl("https://{$host}");
+        // Локальные адреса, для которых HTTPS не принудителен
+        $isLocalhost = in_array($host, [
+                'localhost',
+                '127.0.0.1',
+                '::1',
+            ], true) || str_ends_with($host, '.localhost');
+
+        if ($isLocalhost) {
+            // Для localhost сохраняем HTTP
+            URL::forceScheme('http');
+            URL::forceRootUrl("http://{$host}");
+        } else {
+            // Для остальных доменов используем HTTPS
+            URL::forceScheme('https');
+            URL::forceRootUrl("https://{$host}");
+        }
 
         Log::debug('TENANT CONTEXT CHECK', [
             'tenant_bound' => app()->bound('tenant'),
@@ -24,6 +38,8 @@ class TenantContext
             'request_tenant' => $request->attributes->get('tenant')?->id,
             'route_tenant' => $request->route('tenant'),
             'host' => $host,
+            'is_localhost' => $isLocalhost,
+            'scheme' => $isLocalhost ? 'http' : 'https',
         ]);
 
         return $next($request);

@@ -22,6 +22,8 @@ use Inertia\Inertia;
 Route::get('/create-tenant', [TenantController::class, 'create'])
     ->name('tenant.create');
 
+Route::get('calculator/config', [\App\Http\Controllers\Agent\AgentCalculatorController::class, 'getConfig']);
+
 Route::post('/create-tenant', [TenantController::class, 'store'])
     ->name('tenant.store');
 

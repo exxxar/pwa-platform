@@ -10,6 +10,7 @@ use App\Http\Resources\Admin\TenantResource;
 use App\Models\Tenant\Tenant;
 use App\Services\Admin\Global\TenantManagementService;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class TenantController extends Controller
 {
@@ -49,9 +50,58 @@ class TenantController extends Controller
             ->setStatusCode(201);
     }
 
+
+
     public function create(Request $request)
     {
-        return "ok";
+        Inertia::setRootView('mobile');
+
+        return Inertia::render('CalculatorPage', [
+            'businessTypes' => [
+                [
+                    'value' => 'restaurant',
+                    'label' => 'Ресторан / кафе',
+                    'description' => 'Меню, заказы, доставка, бронирование столов',
+                    'icon' => 'utensils',
+                ],
+                [
+                    'value' => 'shop',
+                    'label' => 'Магазин',
+                    'description' => 'Каталог, корзина, заказы и доставка',
+                    'icon' => 'shopping-bag',
+                ],
+                [
+                    'value' => 'barbershop',
+                    'label' => 'Барбершоп',
+                    'description' => 'Услуги, запись, мастера и клиенты',
+                    'icon' => 'scissors',
+                ],
+                [
+                    'value' => 'beauty',
+                    'label' => 'Салон красоты',
+                    'description' => 'Услуги, расписание, мастера и запись',
+                    'icon' => 'sparkles',
+                ],
+                [
+                    'value' => 'medicine',
+                    'label' => 'Медицина',
+                    'description' => 'Услуги, специалисты и запись на приём',
+                    'icon' => 'heart-pulse',
+                ],
+                [
+                    'value' => 'fitness',
+                    'label' => 'Фитнес',
+                    'description' => 'Абонементы, занятия и расписание',
+                    'icon' => 'dumbbell',
+                ],
+                [
+                    'value' => 'other',
+                    'label' => 'Другой бизнес',
+                    'description' => 'Соберём приложение под ваши задачи',
+                    'icon' => 'layout-grid',
+                ],
+            ],
+        ]);
     }
 
     /**

@@ -13,6 +13,7 @@ use App\Http\Controllers\Agent\{
     MarketingController,
 };
 
+
 Route::prefix('agent')
     ->group(function () {
 

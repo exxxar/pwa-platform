@@ -107,6 +107,9 @@
                                               href="#top">{{ tenant?.name || config.profile.title || 'Страница' }}</a>
                     <button class="tl-share" @click="sharePage" aria-label="Поделиться">↗</button>
                 </header>
+
+
+
                 <section id="top" class="tl-hero">
                     <div class="tl-cover" :style="coverStyle">
                         <div class="tl-cover-glow"></div>
@@ -143,6 +146,17 @@
                                                                                      :class="{ primary: i === 0 }"><span
                         class="tl-quick-icon">{{ button.icon || '↗' }}</span><span>{{ button.title }}</span></a></div>
                 </section>
+
+                <div class="tl-shop-link-wrap">
+                    <a href="/pwa" class="tl-shop-link">
+                        <span class="tl-shop-link-icon">🛍️</span>
+                        <span>
+                            <strong>Перейти в магазин</strong>
+                            <small>Каталог товаров и оформление заказа</small>
+                        </span>
+                        <span class="tl-shop-link-arrow">↗</span>
+                    </a>
+                </div>
 
                 <section v-if="socialLinks.length" class="tl-social-row"><span>МЫ НА СВЯЗИ</span>
                     <div><a v-for="social in socialLinks" :key="social.label" :href="social.url"
@@ -350,10 +364,6 @@
         </main>
         <div v-if="toast" class="tl-toast">{{ toast }}</div>
     </div>
-
-    <pre v-if="canEdit" style="display:none">
-    {{ debugTaplink }}
-</pre>
 </template>
 
 <script>
@@ -1109,5 +1119,65 @@ export default {
     .tl-cover-option {
         width: 100%;
     }
+}
+
+.tl-shop-link-wrap {
+    max-width: 760px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+}
+
+.tl-shop-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 16px;
+    border: 1px solid var(--tl-accent-border);
+    border-radius: 15px;
+    background: var(--tl-surface);
+    color: var(--tl-text);
+    text-decoration: none;
+    box-shadow: var(--tl-shadow);
+    transition: transform .2s ease, border-color .2s ease;
+}
+
+.tl-shop-link:hover {
+    color: var(--tl-text);
+    border-color: var(--tl-accent);
+    transform: translateY(-2px);
+}
+
+.tl-shop-link-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--tl-accent-soft);
+    font-size: 21px;
+}
+
+.tl-shop-link > span:nth-child(2) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.tl-shop-link strong {
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.tl-shop-link small {
+    color: var(--tl-muted);
+    font-size: 12px;
+}
+
+.tl-shop-link-arrow {
+    color: var(--tl-accent);
+    font-size: 21px;
+    font-weight: 700;
 }
 </style>
