@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router';
 import { defineAsyncComponent } from 'vue';
 import { useTenantAuthStore } from '@/MobileClient/stores/tenantAuth.js';
 
+
 // Импортируем группы маршрутов
 import publicRoutes from './modules/public';
 import authRoutes from './modules/auth';

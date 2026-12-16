@@ -51,7 +51,23 @@ class TenantController extends Controller
     }
 
 
+    public function personalDataConsent(Request $request) {
+        Inertia::setRootView('mobile');
 
+        return Inertia::render('PersonalDataConsent');
+    }
+
+    public function privacy(Request $request){
+        Inertia::setRootView('mobile');
+
+        return Inertia::render('PrivacyPolicy');
+    }
+
+    public function payment(Request $request) {
+        Inertia::setRootView('mobile');
+
+        return Inertia::render('PaymentPage');
+    }
     public function create(Request $request)
     {
         Inertia::setRootView('mobile');

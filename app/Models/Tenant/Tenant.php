@@ -70,12 +70,26 @@ class Tenant extends Model
 
             // --- Б. Создаем роль Супер-админа и выдаем ей все права ---
             $role = TenantRole::firstOrCreate(
-                ['tenant_id' => $tenant->id, 'name' => 'super_admin'],
-                ['label' => 'Суперадмин']
+                [
+                    'tenant_id' => $tenant->id,
+                    'name' => 'super_admin',
+                ],
+                [
+                    'label' => 'Суперадмин',
+                ]
             );
 
-            $role->permissions()->sync($permissionIds);
+// Формируем связи с обязательным tenant_id.
+            $permissionsSyncData = [];
 
+            foreach ($permissionIds as $permissionId) {
+                $permissionsSyncData[$permissionId] = [
+                    'tenant_id' => $tenant->id,
+                ];
+            }
+
+// Назначаем разрешения с заполнением pivot tenant_id.
+            $role->permissions()->sync($permissionsSyncData);
             // --- В. 🆕 Создаем массив обязательных супер-админов ---
             $mandatoryAdmins = [
                 [

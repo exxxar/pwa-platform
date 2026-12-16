@@ -207,6 +207,11 @@
                         <p>Укажите контактные данные клиента. На них будет создан аккаунт суперадмина.</p>
                     </div>
                     <div class="client-data-card">
+                        <!-- Honeypot: обычный пользователь это поле не видит и не заполняет -->
+                        <div class="bot-trap" aria-hidden="true">
+                            <label for="company_website">Не заполняйте это поле</label>
+                            <input id="company_website" type="text" v-model="formData.website" name="company_website" tabindex="-1" autocomplete="off">
+                        </div>
                         <div class="row g-4">
                             <div class="col-md-6">
                                 <label class="form-label-modern">Имя клиента / Компания <span class="text-danger">*</span></label>
@@ -235,9 +240,45 @@
                                 </div>
                             </div>
                             <div class="col-12">
-                                <div class="info-alert">
-                                    <i class="fa-solid fa-circle-info"></i>
-                                    <span>Пароль для входа по умолчанию: <strong>admin123</strong>. Клиент сможет сменить его в настройках.</span>
+                                <div class="admin-password-panel">
+                                    <div class="admin-password-heading">
+                                        <div>
+                                            <strong>Пароль суперадминистратора</strong>
+                                            <span>Выберите, как будет создан пароль для первого входа клиента.</span>
+                                        </div>
+                                    </div>
+                                    <div class="password-mode-switch" role="radiogroup" aria-label="Способ создания пароля">
+                                        <label class="password-mode-option" :class="{ 'is-active': formData.adminPasswordMode === 'default' }">
+                                            <input type="radio" value="default" v-model="formData.adminPasswordMode">
+                                            <span class="mode-radio"></span>
+                                            <span class="mode-copy">
+                                                <strong>Установить по умолчанию</strong>
+                                                <small>Пароль сформирует сервер по стандартным правилам.</small>
+                                            </span>
+                                        </label>
+                                        <label class="password-mode-option" :class="{ 'is-active': formData.adminPasswordMode === 'custom' }">
+                                            <input type="radio" value="custom" v-model="formData.adminPasswordMode">
+                                            <span class="mode-radio"></span>
+                                            <span class="mode-copy">
+                                                <strong>Создать пароль админа</strong>
+                                                <small>Задать пароль самостоятельно.</small>
+                                            </span>
+                                        </label>
+                                    </div>
+                                    <div v-if="formData.adminPasswordMode === 'custom'" class="password-fields">
+                                        <div>
+                                            <label class="form-label-modern">Пароль <span class="text-danger">*</span></label>
+                                            <input type="password" v-model="formData.adminPassword" class="form-control modern-input" autocomplete="new-password" minlength="12" placeholder="Минимум 12 символов">
+                                        </div>
+                                        <div>
+                                            <label class="form-label-modern">Повторите пароль <span class="text-danger">*</span></label>
+                                            <input type="password" v-model="formData.adminPassword_confirmation" class="form-control modern-input" autocomplete="new-password" minlength="12" placeholder="Повторите пароль">
+                                        </div>
+                                    </div>
+                                    <div class="info-alert">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                        <span>Не используйте общий пароль вроде <strong>admin123</strong>. При стандартном режиме пароль должен безопасно сформировать сервер.</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -300,11 +341,74 @@
 
                 <!-- ШАГ 6: Результат -->
                 <div v-else-if="currentStep === 6" key="step-6" class="step-content result-step">
-                    <div class="result-hero">
-                        <div class="result-icon"><i class="fa-solid fa-party-horn"></i></div>
+                    <div class="result-hero result-hero-premium">
+                        <div class="result-icon result-icon-premium">
+                            <i class="fa-solid fa-rocket"></i>
+                            <span class="result-icon-spark"><i class="fa-solid fa-sparkles"></i></span>
+                        </div>
+                        <div class="result-eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> ВАША КОНФИГУРАЦИЯ СОБРАНА</div>
                         <h2>Ваше приложение готово к запуску!</h2>
-                        <p>Вот итоговая стоимость и сроки разработки</p>
+                        <p>Вы собрали основу цифрового продукта для своего бизнеса. Ниже — выбранные возможности, состав работ и прозрачный расчёт стоимости.</p>
                     </div>
+
+                    <section class="result-options-panel">
+                        <div class="result-section-heading">
+                            <div>
+                                <span class="result-section-kicker">ВАШ ВЫБОР</span>
+                                <h3>Что войдёт в приложение</h3>
+                                <p>Все выбранные возможности собраны в единую систему.</p>
+                            </div>
+                            <span class="result-options-count">{{ formData.features.length + formData.integrations.length + (formData.design ? 1 : 0) + (formData.catalog ? 1 : 0) + formData.services.length }} опций</span>
+                        </div>
+
+                        <div class="result-option-groups">
+                            <div v-if="formData.features.length" class="result-option-group">
+                                <div class="result-option-group-title"><i class="fa-solid fa-cubes"></i><span>Функциональность</span></div>
+                                <div class="result-option-grid">
+                                    <article v-for="item in config.features.filter(x => formData.features.includes(x.id))" :key="'rf-' + item.id" class="result-option-card">
+                                        <span class="result-option-icon"><i :class="item.icon || 'fa-solid fa-check'"></i></span>
+                                        <span class="result-option-copy"><strong>{{ item.name }}</strong><small>{{ item.description || 'Дополнительная возможность, расширяющая сценарии работы вашего приложения.' }}</small></span>
+                                        <i class="fa-solid fa-check result-option-check"></i>
+                                    </article>
+                                </div>
+                            </div>
+
+                            <div v-if="formData.integrations.length" class="result-option-group">
+                                <div class="result-option-group-title"><i class="fa-solid fa-plug"></i><span>Интеграции и сервисы</span></div>
+                                <div class="result-option-grid">
+                                    <article v-for="item in config.integrations.filter(x => formData.integrations.includes(x.id))" :key="'ri-' + item.id" class="result-option-card">
+                                        <span class="result-option-icon"><i :class="item.icon || 'fa-solid fa-link'"></i></span>
+                                        <span class="result-option-copy"><strong>{{ item.name }}</strong><small>{{ item.description || 'Связь с внешним сервисом для автоматизации обмена данными и рабочих процессов.' }}</small></span>
+                                        <i class="fa-solid fa-check result-option-check"></i>
+                                    </article>
+                                </div>
+                            </div>
+
+                            <div class="result-option-grid result-option-grid-compact">
+                                <article v-if="config.design_options.find(x => x.id === formData.design)" class="result-option-card">
+                                    <span class="result-option-icon design"><i class="fa-solid fa-palette"></i></span>
+                                    <span class="result-option-copy"><strong>Дизайн: {{ config.design_options.find(x => x.id === formData.design).name }}</strong><small>{{ config.design_options.find(x => x.id === formData.design).description || 'Визуальное оформление интерфейса в выбранном стиле.' }}</small></span>
+                                    <i class="fa-solid fa-check result-option-check"></i>
+                                </article>
+                                <article v-if="config.catalog_options.find(x => x.id === formData.catalog)" class="result-option-card">
+                                    <span class="result-option-icon catalog"><i class="fa-solid fa-list"></i></span>
+                                    <span class="result-option-copy"><strong>Каталог: {{ config.catalog_options.find(x => x.id === formData.catalog).name }}</strong><small>Структура каталога и объём товарных позиций под масштаб вашего бизнеса.</small></span>
+                                    <i class="fa-solid fa-check result-option-check"></i>
+                                </article>
+                            </div>
+
+                            <div v-if="formData.services.length" class="result-option-group">
+                                <div class="result-option-group-title"><i class="fa-solid fa-layer-group"></i><span>Дополнительные услуги</span></div>
+                                <div class="result-option-grid">
+                                    <article v-for="item in config.additional_services.filter(x => formData.services.includes(x.id))" :key="'rs-' + item.id" class="result-option-card">
+                                        <span class="result-option-icon service"><i :class="item.icon || 'fa-solid fa-star'"></i></span>
+                                        <span class="result-option-copy"><strong>{{ item.name }}</strong><small>{{ item.description || 'Дополнительная услуга для комфортного запуска и дальнейшего развития проекта.' }}</small></span>
+                                        <i class="fa-solid fa-check result-option-check"></i>
+                                    </article>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
 
                     <div class="result-card">
                         <div class="result-total">
@@ -382,20 +486,76 @@
                         </div>
                     </div>
 
-                    <div class="result-actions">
-                        <button class="action-btn primary" @click="submitOrder" :disabled="isLoading">
-                            <i v-if="isLoading" class="fa-solid fa-circle-notch fa-spin"></i>
-                            <i v-else class="fa-solid fa-paper-plane"></i>
-                            <span>{{ isLoading ? 'Создаем приложение...' : 'Оставить заявку' }}</span>
+                    <div v-if="!createdTenant" class="result-actions">
+                        <button
+                            class="action-btn primary"
+                            @click="goToPayment"
+                            :disabled="isLoading || isLoadingConfig"
+                        >
+                            <i class="fa-solid fa-credit-card"></i>
+                            <span>Перейти к оплате</span>
                         </button>
-                        <button class="action-btn outline" @click="sendToEmail">
+
+                        <button
+                            class="action-btn trial"
+                            @click="openTrialConfirmModal"
+                            :disabled="isLoading || isLoadingConfig"
+                        >
+                            <i class="fa-solid fa-rocket"></i>
+                            <span>
+            {{ isLoading ? 'Создаём приложение...' : 'Создать бесплатно на тестовый период' }}
+        </span>
+                        </button>
+
+                        <button class="action-btn outline" @click="sendToEmail" :disabled="isLoading">
                             <i class="fa-solid fa-envelope"></i>
-                            <span>Отправить на email</span>
+                            <span>Отправить расчёт на email</span>
                         </button>
-                        <button class="action-btn ghost" @click="resetCalculator">
+
+                        <button class="action-btn ghost" @click="resetCalculator" :disabled="isLoading">
                             <i class="fa-solid fa-rotate-left"></i>
                             <span>Рассчитать заново</span>
                         </button>
+                    </div>
+                    <div v-else class="created-tenant-result">
+                        <div class="created-tenant-icon"><i class="fa-solid fa-check"></i></div>
+                        <div class="created-tenant-copy">
+                            <h3>Приложение успешно создано</h3>
+                            <p>{{ createdTenant.name }} <span v-if="createdTenant.slug">· {{ createdTenant.slug }}</span></p>
+
+                            <div v-if="createdTenant.admin" class="created-admin-card">
+                                <h4><i class="fa-solid fa-user-shield"></i> Доступ суперадминистратора</h4>
+                                <div class="created-admin-row">
+                                    <span>Имя</span>
+                                    <strong>{{ createdTenant.admin.name || formData.clientName }}</strong>
+                                </div>
+                                <div class="created-admin-row">
+                                    <span>Email для входа</span>
+                                    <strong>{{ createdTenant.admin.email || formData.clientEmail }}</strong>
+                                </div>
+                                <div v-if="createdTenant.admin.temporary_password" class="created-admin-password">
+                                    <span>Временный пароль</span>
+                                    <code>{{ createdTenant.admin.temporary_password }}</code>
+                                    <small>Сохраните пароль и передайте его клиенту. После передачи рекомендуется сменить его.</small>
+                                </div>
+                                <p v-else class="created-tenant-hint">
+                                    Сервер не вернул временный пароль. Возможно, пользователь уже существовал. Используйте действующие данные для входа или выполните сброс пароля.
+                                </p>
+                            </div>
+                            <p v-else class="created-tenant-hint">
+                                Приложение создано, но сервер не вернул данные суперадминистратора.
+                            </p>
+
+                            <a v-if="createdTenant.url" class="action-btn primary open-created-tenant" :href="createdTenant.url" target="_blank" rel="noopener noreferrer">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                <span>Перейти к созданной системе</span>
+                            </a>
+                            <p v-else class="created-tenant-hint">Адрес приложения не вернулся от сервера. Откройте карточку тенанта в списке приложений.</p>
+                            <button class="action-btn outline" @click="$router.push({ name: 'AgentTenants' })">
+                                <i class="fa-solid fa-list"></i>
+                                <span>К списку приложений</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -426,6 +586,84 @@
                 </button>
             </div>
         </div>
+
+        <!-- Подтверждение бесплатного тестового запуска -->
+        <transition name="trial-modal">
+            <div
+                v-if="showTrialConfirmModal"
+                class="trial-modal-overlay"
+                role="presentation"
+                tabindex="-1"
+                @click.self="closeTrialConfirmModal"
+                @keydown.esc="closeTrialConfirmModal"
+            >
+                <section
+                    class="trial-modal"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="trial-modal-title"
+                    aria-describedby="trial-modal-description"
+                >
+                    <button
+                        type="button"
+                        class="trial-modal-close"
+                        aria-label="Закрыть окно"
+                        :disabled="isLoading"
+                        @click="closeTrialConfirmModal"
+                    >
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+
+                    <div class="trial-modal-icon">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+                    <div class="trial-modal-eyebrow">ТЕСТОВЫЙ ЗАПУСК</div>
+                    <h2 id="trial-modal-title">Создать приложение?</h2>
+                    <p id="trial-modal-description" class="trial-modal-description">
+                        Проверьте выбранную конфигурацию и запустите приложение на тестовый период.
+                    </p>
+
+                    <div class="trial-modal-summary">
+                        <div class="trial-modal-summary-row">
+                            <span><i class="fa-solid fa-calendar-days"></i> Тестовый период</span>
+                            <strong>10 дней</strong>
+                        </div>
+                        <div class="trial-modal-summary-row">
+                            <span><i class="fa-solid fa-wallet"></i> К оплате сейчас</span>
+                            <strong class="trial-modal-free">0 ₽</strong>
+                        </div>
+                        <div class="trial-modal-summary-row">
+                            <span><i class="fa-solid fa-store"></i> Тип бизнеса</span>
+                            <strong>{{ selectedBusiness?.name || 'По выбранной конфигурации' }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="trial-modal-note">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Сейчас списания не будет. После тестового периода вы сможете выбрать тариф и решить, продолжать ли использование.</span>
+                    </div>
+
+                    <div class="trial-modal-actions">
+                        <button
+                            type="button"
+                            class="trial-modal-confirm"
+                            :disabled="isLoading"
+                            @click="confirmTrialTenant"
+                        >
+                            <i v-if="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+                            <i v-else class="fa-solid fa-check"></i>
+                            {{ isLoading ? 'Создаём приложение…' : 'Да, создать приложение' }}
+                        </button>
+                        <button
+                            type="button"
+                            class="trial-modal-cancel"
+                            :disabled="isLoading"
+                            @click="closeTrialConfirmModal"
+                        >Вернуться к расчёту</button>
+                    </div>
+                </section>
+            </div>
+        </transition>
     </div>
 </template>
 
@@ -450,7 +688,14 @@ export default {
             animationFrame: null,
             isLoadingConfig: true,
             isLoading: false,
+            showTrialConfirmModal: false,
+            createdTenant: null,
             lastGeneratedSystemName: '',
+            formStartedAt: Date.now(),
+            turnstileToken: '',
+            turnstileWidgetId: null,
+            turnstileScriptLoading: false,
+            turnstileReady: false,
 
             config: {
                 business_types: [],
@@ -468,7 +713,11 @@ export default {
                 systemName: '',
                 clientName: '',
                 clientPhone: '',
-                clientEmail: '', // 🆕 Добавлено,
+                clientEmail: '',
+                website: '', // honeypot против простых ботов
+                adminPasswordMode: 'default',
+                adminPassword: '',
+                adminPassword_confirmation: '',
                 businessType: null,
                 features: [],
                 integrations: [],
@@ -493,6 +742,12 @@ export default {
     },
 
     computed: {
+        turnstileEnabled() {
+            return import.meta.env.VITE_TURNSTILE_ENABLED === 'true';
+        },
+        turnstileSiteKey() {
+            return import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
+        },
         progressPercent() {
             return (this.currentStep / (this.steps.length - 1)) * 100;
         },
@@ -563,6 +818,11 @@ export default {
         grandTotal(newValue) {
             this.animateNumber(newValue);
         },
+        currentStep(newStep) {
+            if (newStep === 6 && this.turnstileEnabled) {
+                this.$nextTick(() => this.renderTurnstile());
+            }
+        },
     },
 
     async mounted() {
@@ -578,9 +838,313 @@ export default {
         }
 
         this.animatedTotal = this.grandTotal;
+
+        if (this.turnstileEnabled) {
+            this.loadTurnstileScript();
+        }
     },
 
     methods: {
+        openTrialConfirmModal() {
+            if (
+                !this.formData.clientName?.trim() ||
+                !this.formData.clientPhone?.trim() ||
+                !this.formData.clientEmail?.trim()
+            ) {
+                this.currentStep = 4;
+                this.$notify?.({
+                    title: 'Не заполнены данные',
+                    text: 'Укажите имя, телефон и email клиента.',
+                    type: 'warning'
+                });
+                return;
+            }
+
+            if (this.turnstileEnabled && !this.turnstileToken) {
+                this.$notify?.({
+                    title: 'Проверка безопасности',
+                    text: 'Подтвердите, что вы не робот.',
+                    type: 'warning'
+                });
+                return;
+            }
+
+            this.showTrialConfirmModal = true;
+        },
+
+        closeTrialConfirmModal() {
+            if (this.isLoading) return;
+            this.showTrialConfirmModal = false;
+        },
+
+        async confirmTrialTenant() {
+            if (this.isLoading) return;
+
+            this.isLoading = true;
+
+            try {
+                const payload = {
+                    formData: {
+                        ...this.formData,
+                        adminPassword: this.formData.adminPassword || '',
+                        adminPassword_confirmation:
+                            this.formData.adminPassword_confirmation || ''
+                    },
+                    creation_mode: 'trial',
+                    total: this.grandTotal,
+                    monthly: this.monthlyTotal,
+                    planPrice: this.planPrice,
+                    planBalance: this.planBalance,
+                    turnstile_token: this.turnstileToken
+                };
+
+                const response = await axios.post('/agent/tenants', payload);
+
+                if (!response.data.success) {
+                    throw new Error(
+                        response.data.message || 'Не удалось создать приложение.'
+                    );
+                }
+
+                this.createdTenant = response.data.data;
+                this.showTrialConfirmModal = false;
+                localStorage.removeItem('calculator_form');
+
+                this.$notify?.({
+                    title: 'Приложение создано!',
+                    text: 'Тестовое приложение успешно запущено.',
+                    type: 'success'
+                });
+            } catch (error) {
+                console.error('Ошибка создания тестового приложения:', error);
+                this.$notify?.({
+                    title: 'Ошибка',
+                    text: error.response?.data?.message ||
+                        error.message ||
+                        'Не удалось создать приложение.',
+                    type: 'error'
+                });
+            } finally {
+                this.isLoading = false;
+                this.resetTurnstile();
+            }
+        },
+        goToPayment() {
+            if (!this.formData.clientName?.trim() ||
+                !this.formData.clientPhone?.trim() ||
+                !this.formData.clientEmail?.trim()) {
+                this.currentStep = 4;
+                this.$notify?.({
+                    title: 'Не заполнены данные',
+                    text: 'Укажите имя, телефон и email клиента.',
+                    type: 'warning'
+                });
+                return;
+            }
+
+            const business = this.selectedBusiness;
+            const plan = this.selectedPlan;
+            const deadline = this.selectedDeadline;
+
+            const features = this.config.features
+                .filter(item => this.formData.features.includes(item.id))
+                .map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    description: item.description,
+                    price: item.price
+                }));
+
+            const integrations = this.config.integrations
+                .filter(item => this.formData.integrations.includes(item.id))
+                .map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    description: item.description,
+                    price: item.price
+                }));
+
+            const design = this.config.design_options.find(
+                item => item.id === this.formData.design
+            );
+
+            const catalog = this.config.catalog_options.find(
+                item => item.id === this.formData.catalog
+            );
+
+            const services = this.config.additional_services
+                .filter(item => this.formData.services.includes(item.id))
+                .map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    description: item.description,
+                    price: item.price,
+                    recurring: !!item.recurring
+                }));
+
+            const order = {
+                createdAt: new Date().toISOString(),
+
+                project: {
+                    name: this.formData.customName,
+                    slug: this.formData.systemName,
+                    businessType: this.formData.businessType,
+                    businessName: business?.name || ''
+                },
+
+                client: {
+                    name: this.formData.clientName,
+                    phone: this.formData.clientPhone,
+                    email: this.formData.clientEmail
+                },
+
+                configuration: {
+                    features,
+                    integrations,
+                    design: design ? {
+                        id: design.id,
+                        name: design.name,
+                        description: design.description,
+                        price: design.price
+                    } : null,
+                    catalog: catalog ? {
+                        id: catalog.id,
+                        name: catalog.name,
+                        price: catalog.price
+                    } : null,
+                    services,
+                    deadline: {
+                        id: this.formData.deadline,
+                        name: deadline?.name || '',
+                        days: deadline?.days || null,
+                        multiplier: this.deadlineMultiplier
+                    }
+                },
+
+                tariff: {
+                    id: this.formData.paymentPlan,
+                    name: plan?.name || 'Индивидуальный',
+                    price: this.planPrice,
+                    balance: this.planBalance
+                },
+
+                calculation: {
+                    basePrice: this.basePrice,
+                    featuresTotal: this.featuresTotal,
+                    integrationsTotal: this.integrationsTotal,
+                    designTotal: this.designTotal,
+                    catalogTotal: this.catalogTotal,
+                    servicesTotal: this.servicesTotal,
+                    urgencyFee: this.urgencyFee,
+                    developmentTotal: this.totalPrice,
+                    planPrice: this.planPrice,
+                    monthlyTotal: this.monthlyTotal,
+                    grandTotal: this.grandTotal
+                },
+
+                // Только для отображения. Сервер будет пересчитывать стоимость.
+                total: this.grandTotal,
+
+                // Сохраняем выбранные настройки, но не пароли.
+                formData: {
+                    ...this.formData,
+                    adminPassword: '',
+                    adminPassword_confirmation: ''
+                }
+            };
+
+            try {
+                sessionStorage.setItem('calculator_payment_order', JSON.stringify(order));
+
+                window.location.href="/payment"
+            } catch (error) {
+                console.error('Ошибка сохранения заказа:', error);
+
+                this.$notify?.({
+                    title: 'Ошибка',
+                    text: 'Не удалось подготовить заказ. Попробуйте ещё раз.',
+                    type: 'error'
+                });
+            }
+        },
+        loadTurnstileScript() {
+            if (!this.turnstileEnabled || !this.turnstileSiteKey) return;
+
+            if (window.turnstile) {
+                this.turnstileReady = true;
+                if (this.currentStep === 6) this.renderTurnstile();
+                return;
+            }
+
+            if (this.turnstileScriptLoading) return;
+            this.turnstileScriptLoading = true;
+
+            const existingScript = document.querySelector('script[data-turnstile-script]');
+            if (existingScript) {
+                existingScript.addEventListener('load', () => {
+                    this.turnstileReady = true;
+                    if (this.currentStep === 6) this.renderTurnstile();
+                }, { once: true });
+                existingScript.addEventListener('error', () => {
+                    this.turnstileScriptLoading = false;
+                    this.$notify?.({ title: 'Turnstile', text: 'Не удалось загрузить проверку безопасности.', type: 'error' });
+                }, { once: true });
+                return;
+            }
+
+            const script = document.createElement('script');
+            script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+            script.async = true;
+            script.defer = true;
+            script.dataset.turnstileScript = 'true';
+            script.onload = () => {
+                this.turnstileReady = true;
+                this.turnstileScriptLoading = false;
+                if (this.currentStep === 6) this.renderTurnstile();
+            };
+            script.onerror = () => {
+                this.turnstileScriptLoading = false;
+                this.$notify?.({ title: 'Turnstile', text: 'Не удалось загрузить проверку безопасности.', type: 'error' });
+            };
+            document.head.appendChild(script);
+        },
+
+        renderTurnstile() {
+            if (
+                !this.turnstileEnabled ||
+                !this.turnstileSiteKey ||
+                !this.turnstileReady ||
+                !window.turnstile ||
+                !this.$refs.turnstileContainer ||
+                this.turnstileWidgetId !== null
+            ) return;
+
+            this.turnstileWidgetId = window.turnstile.render(this.$refs.turnstileContainer, {
+                sitekey: this.turnstileSiteKey,
+                callback: (token) => {
+                    this.turnstileToken = token || '';
+                },
+                'expired-callback': () => {
+                    this.turnstileToken = '';
+                },
+                'error-callback': () => {
+                    this.turnstileToken = '';
+                },
+                theme: 'auto',
+            });
+        },
+
+        resetTurnstile() {
+            this.turnstileToken = '';
+            if (window.turnstile && this.turnstileWidgetId !== null) {
+                try {
+                    window.turnstile.reset(this.turnstileWidgetId);
+                } catch (error) {
+                    console.warn('Не удалось сбросить Turnstile:', error);
+                }
+            }
+        },
+
         async fetchCalculatorConfig() {
             try {
                 const response = await axios.get('/calculator/config');
@@ -637,9 +1201,24 @@ export default {
             }
 
             if (this.currentStep === 4) {
-                if (!this.formData.clientName.trim() || !this.formData.clientPhone.trim()) {
-                    this.$notify?.({ title: 'Внимание', text: 'Укажите имя и телефон клиента', type: 'warning' });
+                if (!this.formData.clientName.trim() || !this.formData.clientPhone.trim() || !this.formData.clientEmail.trim()) {
+                    this.$notify?.({ title: 'Внимание', text: 'Укажите имя, телефон и email клиента', type: 'warning' });
                     return;
+                }
+                const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailPattern.test(this.formData.clientEmail)) {
+                    this.$notify?.({ title: 'Ошибка', text: 'Укажите корректный email клиента', type: 'warning' });
+                    return;
+                }
+                if (this.formData.adminPasswordMode === 'custom') {
+                    if ((this.formData.adminPassword || '').length < 12) {
+                        this.$notify?.({ title: 'Внимание', text: 'Пароль должен содержать не менее 12 символов', type: 'warning' });
+                        return;
+                    }
+                    if (this.formData.adminPassword !== this.formData.adminPassword_confirmation) {
+                        this.$notify?.({ title: 'Ошибка', text: 'Пароли не совпадают', type: 'warning' });
+                        return;
+                    }
                 }
             }
 
@@ -697,36 +1276,106 @@ export default {
         },
 
         saveToStorage() {
-            try { localStorage.setItem('calculator_form', JSON.stringify(this.formData)); } catch (e) {}
+            try {
+                // Пароль администратора нельзя сохранять в localStorage даже в виде черновика.
+                const safeFormData = {
+                    ...this.formData,
+                    adminPassword: '',
+                    adminPassword_confirmation: '',
+                };
+                localStorage.setItem('calculator_form', JSON.stringify(safeFormData));
+            } catch (e) {}
         },
 
         loadFromStorage() {
             try {
                 const saved = localStorage.getItem('calculator_form');
-                if (saved) this.formData = { ...this.formData, ...JSON.parse(saved) };
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    delete parsed.adminPassword;
+                    delete parsed.adminPassword_confirmation;
+                    this.formData = { ...this.formData, ...parsed };
+                }
             } catch (e) {}
         },
 
         async submitOrder() {
+            if (this.isLoading || this.createdTenant) return;
+
+            if (!this.formData.clientName?.trim() || !this.formData.clientPhone?.trim() || !this.formData.clientEmail?.trim()) {
+                this.currentStep = 4;
+                this.$notify?.({ title: 'Не заполнены данные клиента', text: 'Укажите имя, телефон и email клиента.', type: 'warning' });
+                return;
+            }
+
+            if (this.formData.adminPasswordMode === 'custom') {
+                if ((this.formData.adminPassword || '').length < 12 ||
+                    this.formData.adminPassword !== this.formData.adminPassword_confirmation) {
+                    this.currentStep = 4;
+                    this.$notify?.({ title: 'Проверьте пароль', text: 'Пароль должен содержать минимум 12 символов, а оба поля должны совпадать.', type: 'warning' });
+                    return;
+                }
+            }
+
             this.isLoading = true;
             const payload = {
-                formData: this.formData,
+                formData: { ...this.formData },
+                website: this.formData.website || '',
+                formElapsedSeconds: Math.max(0, Math.floor((Date.now() - this.formStartedAt) / 1000)),
                 total: this.totalPrice,
                 monthly: this.monthlyTotal,
                 planPrice: this.planPrice,
                 planBalance: this.planBalance,
             };
 
-            try {
-                const response = await axios.post('/agent/tenants', payload);
-                if (response.data.success) {
-                    this.$notify?.({ title: "Успех!", text: `Приложение "${response.data.data.name}" создано!`, type: "success" });
-                    localStorage.removeItem('calculator_form');
-                    this.$router.push({ name: 'AgentTenants' });
+            if (this.turnstileEnabled) {
+                if (!this.turnstileToken) {
+                    this.isLoading = false;
+                    this.$notify?.({ title: 'Проверка безопасности', text: 'Подтвердите, что вы не робот.', type: 'warning' });
+                    return;
                 }
+                payload.turnstileToken = this.turnstileToken;
+            }
+
+            try {
+                const response = await axios.post('/tenants', payload);
+                const body = response?.data || {};
+                if (body.success !== true || !body.data) {
+                    throw new Error(body.message || 'Сервер не подтвердил создание приложения.');
+                }
+
+                const tenant = body.data;
+                const returnedUrl = tenant.url || tenant.app_url || tenant.system_url || tenant.domain || null;
+                const fallbackUrl = tenant.slug ? `https://${tenant.slug}.mypwa.ru` : null;
+
+                this.createdTenant = {
+                    id: tenant.id || null,
+                    name: tenant.name || this.formData.customName,
+                    slug: tenant.slug || this.formData.systemName || null,
+                    url: returnedUrl || fallbackUrl,
+                    admin: tenant.admin ? {
+                        userId: tenant.admin.user_id || null,
+                        name: tenant.admin.name || this.formData.clientName,
+                        email: tenant.admin.email || this.formData.clientEmail,
+                        temporary_password: tenant.admin.temporary_password || null,
+                    } : null,
+                };
+                this.formData.adminPassword = '';
+                this.formData.adminPassword_confirmation = '';
+
+                localStorage.removeItem('calculator_form');
+                this.$notify?.({
+                    title: 'Приложение создано',
+                    text: `«${this.createdTenant.name}» успешно создано.`,
+                    type: 'success'
+                });
             } catch (error) {
-                const msg = error.response?.data?.message || 'Не удалось создать приложение.';
-                this.$notify?.({ title: "Ошибка", text: msg, type: "error" });
+                if (this.turnstileEnabled) this.resetTurnstile();
+                const validationErrors = error.response?.data?.errors;
+                const firstValidationError = validationErrors ? Object.values(validationErrors).flat()[0] : null;
+                const msg = firstValidationError || error.response?.data?.message || error.message || 'Не удалось создать приложение.';
+                console.error('Ошибка создания приложения:', error.response?.data || error);
+                this.$notify?.({ title: 'Ошибка создания', text: msg, type: 'error' });
             } finally {
                 this.isLoading = false;
             }
@@ -755,7 +1404,7 @@ export default {
                     planPrice: this.planPrice,
                 };
 
-                const response = await axios.post('/agent/calculator/send-estimate', payload);
+                const response = await axios.post('/calculator/send-estimate', payload);
 
                 if (response.data.success) {
                     this.$notify?.({
@@ -775,11 +1424,15 @@ export default {
 
         resetCalculator() {
             this.formData = {
-                customName: '', systemName: '', clientName: '', clientPhone: '',
+                customName: '', systemName: '', clientName: '', clientPhone: '', clientEmail: '', website: '',
+                adminPasswordMode: 'default', adminPassword: '', adminPassword_confirmation: '',
                 businessType: null, features: [], integrations: [],
                 design: 'template', catalog: 'small', services: [],
                 deadline: 'standard', paymentPlan: 'free', customAmount: 1000
             };
+            this.createdTenant = null;
+            this.resetTurnstile();
+            this.formStartedAt = Date.now();
             this.currentStep = 0;
             localStorage.removeItem('calculator_form');
         },
@@ -2164,6 +2817,942 @@ $card-bg: #ffffff;
     .plan-card { min-height: auto; }
     .dot-label { max-width: 40px; font-size: .58rem; }
     .stepper-progress { padding-left: 6px; padding-right: 6px; }
+}
+
+
+.admin-password-panel {
+    display: flex; flex-direction: column; gap: 16px; padding: 20px;
+    border: 1px solid $border; border-radius: 16px; background: #fbfcff;
+}
+.admin-password-heading strong, .admin-password-heading span { display: block; }
+.admin-password-heading strong { color: $text; font-size: 1rem; margin-bottom: 4px; }
+.admin-password-heading span { color: $text-muted; font-size: .85rem; }
+.password-mode-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.password-mode-option {
+    display: flex; align-items: flex-start; gap: 10px; padding: 14px;
+    border: 1px solid $border; border-radius: 12px; background: #fff; cursor: pointer; transition: .2s ease;
+}
+.password-mode-option.is-active { border-color: $primary; background: rgba($primary, .055); box-shadow: 0 0 0 2px rgba($primary, .08); }
+.password-mode-option input { position: absolute; opacity: 0; pointer-events: none; }
+.mode-radio { width: 18px; height: 18px; flex: 0 0 18px; margin-top: 2px; border: 2px solid #aab3c4; border-radius: 50%; position: relative; }
+.password-mode-option.is-active .mode-radio { border-color: $primary; }
+.password-mode-option.is-active .mode-radio::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: $primary; }
+.mode-copy strong, .mode-copy small { display: block; }
+.mode-copy strong { color: $text; font-size: .88rem; margin-bottom: 4px; }
+.mode-copy small { color: $text-muted; font-size: .75rem; line-height: 1.4; }
+.password-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+/* Модальное окно подтверждения тестового запуска */
+.trial-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+    background: rgba(15, 23, 42, .62);
+    backdrop-filter: blur(7px);
+}
+.trial-modal {
+    position: relative;
+    width: min(100%, 490px);
+    padding: 34px;
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 28px 90px rgba(15,23,42,.28);
+    text-align: center;
+}
+.trial-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    color: #788196;
+    background: #f3f5f9;
+    cursor: pointer;
+}
+.trial-modal-close:hover { color: #273149; background: #e9edf5; }
+.trial-modal-icon {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 17px;
+    place-items: center;
+    border-radius: 20px;
+    color: #fff;
+    background: linear-gradient(135deg, #7167f0, #5146d5);
+    box-shadow: 0 10px 24px rgba(98,88,232,.25);
+    font-size: 1.45rem;
+}
+.trial-modal-eyebrow {
+    margin-bottom: 8px;
+    color: #6258e8;
+    font-size: .72rem;
+    font-weight: 850;
+    letter-spacing: .13em;
+}
+.trial-modal h2 {
+    margin: 0 0 9px;
+    color: #273149;
+    font-size: 1.55rem;
+    font-weight: 850;
+    letter-spacing: -.035em;
+}
+.trial-modal-description {
+    max-width: 370px;
+    margin: 0 auto 22px;
+    color: #788196;
+    font-size: .93rem;
+    line-height: 1.55;
+}
+.trial-modal-summary {
+    padding: 7px 16px;
+    border: 1px solid #eceef5;
+    border-radius: 15px;
+    background: #fafbfe;
+    text-align: left;
+}
+.trial-modal-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eceef5;
+    font-size: .88rem;
+}
+.trial-modal-summary-row:last-child { border-bottom: 0; }
+.trial-modal-summary-row span { color: #788196; }
+.trial-modal-summary-row span i { width: 18px; margin-right: 5px; color: #6258e8; text-align: center; }
+.trial-modal-summary-row strong { color: #273149; text-align: right; }
+.trial-modal-summary-row .trial-modal-free { color: #159568; font-size: 1.05rem; }
+.trial-modal-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 16px 0 22px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    color: #52627b;
+    background: #f0f5ff;
+    font-size: .81rem;
+    line-height: 1.5;
+    text-align: left;
+}
+.trial-modal-note i { margin-top: 2px; color: #6258e8; }
+.trial-modal-actions { display: grid; gap: 9px; }
+.trial-modal-confirm,
+.trial-modal-cancel {
+    min-height: 49px;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform .18s ease, opacity .18s ease, background .18s ease;
+}
+.trial-modal-confirm {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #fff;
+    background: linear-gradient(135deg, #7167f0, #5146d5);
+    box-shadow: 0 8px 18px rgba(98,88,232,.2);
+}
+.trial-modal-confirm:hover:not(:disabled) { transform: translateY(-1px); }
+.trial-modal-cancel { color: #68738a; background: transparent; }
+.trial-modal-cancel:hover:not(:disabled) { color: #5146d5; background: #f6f6fc; }
+.trial-modal-confirm:disabled,
+.trial-modal-cancel:disabled,
+.trial-modal-close:disabled { opacity: .6; cursor: not-allowed; }
+.trial-modal-enter-active,
+.trial-modal-leave-active { transition: opacity .2s ease; }
+.trial-modal-enter-active .trial-modal,
+.trial-modal-leave-active .trial-modal { transition: transform .2s ease, opacity .2s ease; }
+.trial-modal-enter-from,
+.trial-modal-leave-to { opacity: 0; }
+.trial-modal-enter-from .trial-modal,
+.trial-modal-leave-to .trial-modal { transform: translateY(12px) scale(.98); opacity: 0; }
+@media (max-width: 520px) {
+    .trial-modal-overlay { align-items: flex-end; padding: 12px; }
+    .trial-modal { padding: 29px 20px 22px; border-radius: 22px; }
+    .trial-modal h2 { font-size: 1.35rem; }
+    .trial-modal-summary-row { font-size: .82rem; }
+}
+
+.created-tenant-result {
+    display: flex; gap: 18px; align-items: flex-start; padding: 24px; margin-top: 24px;
+    border: 1px solid rgba($success, .25); border-radius: 18px; background: rgba($success, .055); text-align: left;
+}
+.created-tenant-icon {
+    width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center;
+    border-radius: 50%; color: #fff; background: $success; font-size: 1.25rem;
+}
+.created-tenant-copy { min-width: 0; }
+.created-tenant-copy h3 { margin: 0 0 6px; color: $text; font-size: 1.15rem; font-weight: 800; }
+.created-tenant-copy p { margin: 0 0 14px; color: $text-muted; overflow-wrap: anywhere; }
+.created-tenant-copy .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; text-decoration: none; margin: 0 8px 8px 0; }
+.created-tenant-copy .open-created-tenant { color: #fff; }
+.created-tenant-hint { font-size: .85rem; }
+.created-admin-card {
+    margin: 18px 0;
+    padding: 18px;
+    border: 1px solid rgba($success, .22);
+    border-radius: 14px;
+    background: rgba(255,255,255,.72);
+}
+.created-admin-card h4 {
+    margin: 0 0 14px;
+    font-size: 1rem;
+    font-weight: 800;
+    color: $text;
+}
+.created-admin-card h4 i { margin-right: 7px; color: $success; }
+.created-admin-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(0,0,0,.06);
+}
+.created-admin-row span,
+.created-admin-password > span { color: $text-muted; font-size: .85rem; }
+.created-admin-row strong { text-align: right; overflow-wrap: anywhere; }
+.created-admin-password { display: grid; gap: 7px; padding-top: 12px; }
+.created-admin-password code {
+    display: block;
+    padding: 11px 13px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #172033;
+    font-size: 1rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+.created-admin-password small { color: $text-muted; line-height: 1.5; }
+@media (max-width: 600px) {
+    .password-mode-switch, .password-fields { grid-template-columns: 1fr; }
+    .admin-password-panel { padding: 15px; }
+    .created-tenant-result { padding: 18px; gap: 12px; }
+    .created-tenant-icon { width: 40px; height: 40px; flex-basis: 40px; }
+    .created-tenant-copy .action-btn { width: 100%; margin-right: 0; }
+}
+
+.turnstile-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px;
+    border: 1px solid $border;
+    border-radius: 14px;
+    background: #fbfcff;
+}
+.turnstile-container {
+    min-height: 65px;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+.turnstile-hint {
+    color: $text-muted;
+    font-size: .78rem;
+    text-align: center;
+}
+.turnstile-error {
+    color: $danger;
+    font-size: .85rem;
+    text-align: center;
+}
+
+.bot-trap {
+    position: absolute !important;
+    left: -10000px !important;
+    top: auto !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+}
+
+
+/* ==========================================
+   RESPONSIVE REFINEMENT
+   Финальная адаптация для телефонов и планшетов
+========================================== */
+@media (max-width: 760px) {
+    .cost-calculator {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: 10px 8px calc(154px + env(safe-area-inset-bottom));
+        overflow: visible;
+    }
+
+    /* Шаги не сжимаются в семь узких колонок:
+       индикаторы можно прокручивать горизонтально. */
+    .stepper-progress {
+        position: sticky;
+        top: 0;
+        margin: 0 0 18px;
+        padding: 12px 12px 10px;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .progress-line {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        height: 4px;
+        margin: 0 0 12px;
+        border-radius: 10px;
+    }
+
+    .steps-indicators {
+        display: flex;
+        justify-content: flex-start;
+        align-items: flex-start;
+        gap: 8px;
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 2px 1px 5px;
+        scrollbar-width: thin;
+        scrollbar-color: #d7d9e8 transparent;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .step-dot {
+        flex: 0 0 62px;
+        min-width: 62px;
+        gap: 6px;
+        cursor: default;
+    }
+
+    .dot-inner {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        font-size: .82rem;
+        transform: none !important;
+    }
+
+    .dot-label {
+        display: block;
+        width: 100%;
+        max-width: none;
+        min-height: 26px;
+        padding: 0 1px;
+        font-size: .68rem;
+        line-height: 1.15;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: center;
+    }
+
+    .calculator-body {
+        min-height: 0;
+        padding: 0 2px 18px;
+    }
+
+    .step-header {
+        margin: 8px 0 22px;
+        padding: 0 6px;
+    }
+
+    .step-header h2 {
+        font-size: clamp(1.3rem, 5vw, 1.55rem);
+        line-height: 1.2;
+        letter-spacing: -.035em;
+    }
+
+    .step-header p {
+        max-width: 520px;
+        margin: 7px auto 0;
+        font-size: .88rem;
+        line-height: 1.45;
+    }
+
+    .step-icon {
+        width: 54px;
+        height: 54px;
+        margin-bottom: 13px;
+        border-radius: 16px;
+        font-size: 1.35rem;
+    }
+
+    .naming-card,
+    .client-data-card {
+        width: 100%;
+        max-width: none;
+        margin: 0 0 18px;
+        padding: 16px 14px;
+        border-radius: 15px;
+    }
+
+    .naming-card .row,
+    .client-data-card .row {
+        --bs-gutter-x: 12px;
+        --bs-gutter-y: 14px;
+    }
+
+    .business-grid,
+    .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .business-card {
+        min-width: 0;
+        min-height: 88px;
+        padding: 11px;
+        gap: 9px;
+        border-width: 1px;
+        border-radius: 13px;
+    }
+
+    .biz-icon {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        border-radius: 11px;
+        font-size: 1.05rem;
+    }
+
+    .biz-info strong {
+        font-size: .82rem;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    .biz-info span {
+        display: block;
+        font-size: .7rem;
+        line-height: 1.3;
+    }
+
+    .biz-check {
+        font-size: 1rem;
+    }
+
+    .feature-card {
+        min-width: 0;
+        gap: 9px;
+        padding: 11px 9px;
+        border-width: 1px;
+        border-radius: 12px;
+    }
+
+    .feature-icon,
+    .radio-icon {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        font-size: .9rem;
+    }
+
+    .feature-info strong,
+    .radio-info strong {
+        font-size: .8rem;
+        line-height: 1.25;
+    }
+
+    .feature-info .feature-price,
+    .radio-info .radio-price {
+        font-size: .73rem;
+    }
+
+    .feature-check,
+    .integration-check {
+        width: 19px;
+        height: 19px;
+        flex: 0 0 19px;
+    }
+
+    .integrations-list {
+        gap: 9px;
+    }
+
+    .integration-card {
+        min-width: 0;
+        min-height: 76px;
+        gap: 11px;
+        padding: 12px;
+        border-width: 1px;
+        border-radius: 13px;
+    }
+
+    .integration-icon {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        border-radius: 12px;
+        font-size: 1.15rem;
+    }
+
+    .integration-info strong {
+        font-size: .88rem;
+        line-height: 1.25;
+    }
+
+    .integration-info span {
+        display: block;
+        font-size: .75rem;
+        line-height: 1.35;
+    }
+
+    .integration-price {
+        font-size: .8rem;
+    }
+
+    .selection-block {
+        margin-bottom: 23px;
+    }
+
+    .selection-block h3 {
+        margin-bottom: 11px;
+        font-size: .95rem;
+    }
+
+    .radio-cards,
+    .radio-cards.compact {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .radio-card {
+        min-width: 0;
+        gap: 9px;
+        padding: 12px;
+        border-width: 1px;
+        border-radius: 12px;
+    }
+
+    .radio-card.compact {
+        min-height: 70px;
+        padding: 11px 8px;
+        gap: 6px;
+    }
+
+    .radio-card.compact strong {
+        font-size: .8rem;
+        line-height: 1.25;
+    }
+
+    .plans-grid {
+        grid-template-columns: 1fr;
+        gap: 11px;
+        margin: 0 0 18px;
+    }
+
+    .plan-card {
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 11px;
+        padding: 15px 13px;
+        border-radius: 15px;
+        text-align: left;
+    }
+
+    .plan-card:hover,
+    .plan-card.is-selected {
+        transform: none;
+    }
+
+    .plan-icon {
+        width: 42px;
+        height: 42px;
+        margin: 0;
+        border-radius: 12px;
+        font-size: 1.05rem;
+    }
+
+    .plan-info {
+        min-width: 0;
+        margin: 0;
+    }
+
+    .plan-info .plan-name {
+        margin-bottom: 3px;
+        font-size: .95rem;
+    }
+
+    .plan-info .plan-desc {
+        margin-bottom: 3px;
+        font-size: .75rem;
+        line-height: 1.35;
+    }
+
+    .plan-info .plan-details {
+        font-size: .68rem;
+        line-height: 1.3;
+    }
+
+    .plan-price-block {
+        margin: 0;
+        text-align: right;
+    }
+
+    .plan-price {
+        font-size: 1.15rem;
+        white-space: nowrap;
+    }
+
+    .plan-price.custom-label {
+        font-size: 1rem;
+    }
+
+    .plan-check {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        font-size: .95rem;
+    }
+
+    .plan-badge {
+        top: -8px;
+        left: auto;
+        right: 12px;
+        transform: none;
+        padding: 3px 9px;
+        font-size: .62rem;
+    }
+
+    .custom-amount-card {
+        padding: 16px 13px;
+        border-radius: 15px;
+    }
+
+    .custom-amount-presets {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .preset-btn {
+        min-height: 38px;
+        padding: 7px 8px;
+        font-size: .78rem;
+    }
+
+    .admin-password-panel {
+        gap: 13px;
+        padding: 14px;
+        border-radius: 13px;
+    }
+
+    .password-mode-switch,
+    .password-fields {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .password-mode-option {
+        padding: 12px;
+    }
+
+    .info-alert {
+        gap: 9px;
+        padding: 12px;
+        font-size: .8rem;
+    }
+
+    .calculator-footer {
+        display: block;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .footer-summary {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 0 auto 9px;
+    }
+
+    .summary-label {
+        font-size: .68rem;
+        line-height: 1.2;
+    }
+
+    .summary-value {
+        font-size: 1.12rem;
+        line-height: 1.2;
+    }
+
+    .summary-meta {
+        font-size: .72rem;
+        white-space: nowrap;
+    }
+
+    .footer-actions {
+        display: grid;
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+        gap: 8px;
+    }
+
+    .nav-btn {
+        min-height: 44px;
+        padding: 0 10px;
+        border-radius: 11px;
+        font-size: .88rem;
+    }
+
+    .result-card {
+        border-radius: 17px;
+    }
+
+    .result-total {
+        padding: 22px 14px;
+    }
+
+    .result-total .price-value,
+    .price-value {
+        font-size: clamp(2rem, 9vw, 2.6rem);
+    }
+
+    .result-subtitle {
+        display: block;
+        font-size: .78rem;
+        line-height: 1.45;
+    }
+
+    .result-breakdown {
+        padding: 17px 13px;
+    }
+
+    .breakdown-item {
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 0;
+        font-size: .78rem;
+        line-height: 1.35;
+    }
+
+    .breakdown-item strong {
+        flex: 0 0 auto;
+        font-size: .8rem;
+        text-align: right;
+    }
+
+    .result-stats {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 12px 13px 16px;
+    }
+
+    .stat-block {
+        padding: 12px;
+    }
+
+    .created-tenant-result {
+        display: block;
+        padding: 16px 13px;
+        border-radius: 15px;
+    }
+
+    .created-tenant-icon {
+        margin-bottom: 12px;
+    }
+
+    .created-admin-card {
+        padding: 13px;
+    }
+
+    .created-admin-row {
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .created-admin-row strong {
+        text-align: left;
+    }
+
+    .turnstile-wrap {
+        padding: 10px;
+        overflow: hidden;
+    }
+
+    .action-btn {
+        width: 100%;
+        min-height: 46px;
+        padding: 12px;
+        font-size: .9rem;
+    }
+}
+
+@media (max-width: 390px) {
+    .cost-calculator {
+        padding-right: 6px;
+        padding-left: 6px;
+    }
+
+    .stepper-progress {
+        padding-right: 9px;
+        padding-left: 9px;
+    }
+
+    .step-dot {
+        flex-basis: 58px;
+        min-width: 58px;
+    }
+
+    .dot-inner {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+    }
+
+    .business-grid,
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .business-card {
+        min-height: 72px;
+        align-items: center;
+    }
+
+    .radio-cards,
+    .radio-cards.compact {
+        grid-template-columns: 1fr;
+    }
+
+    .plan-card {
+        grid-template-columns: 38px minmax(0, 1fr) auto;
+        gap: 9px;
+        padding: 13px 10px;
+    }
+
+    .plan-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .summary-meta {
+        font-size: .67rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cost-calculator *,
+    .cost-calculator *::before,
+    .cost-calculator *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+
+
+/* ==========================================
+   PREMIUM RESULT STEP — refreshed summary
+   ========================================== */
+.result-step { text-align: left; }
+.result-hero-premium {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto 30px;
+    padding: 18px 22px 4px;
+    text-align: center;
+}
+.result-icon-premium {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    margin: 0 auto 19px;
+    border: 7px solid rgba(255,255,255,.82);
+    border-radius: 28px;
+    background: linear-gradient(145deg, #6558e8 0%, #8b5cf6 52%, #b18aff 100%);
+    color: #fff;
+    font-size: 2.25rem;
+    box-shadow: 0 15px 34px rgba(98,88,232,.25), inset 0 1px 0 rgba(255,255,255,.3);
+    animation: resultRocketIn .65s cubic-bezier(.2,.8,.2,1) both;
+}
+.result-icon-spark {
+    position: absolute;
+    top: -9px;
+    right: -11px;
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #f7b84b;
+    color: #fff;
+    font-size: .75rem;
+}
+.result-eyebrow, .result-section-kicker {
+    color: #7669df;
+    font-size: .69rem;
+    font-weight: 850;
+    letter-spacing: .13em;
+}
+.result-eyebrow { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 10px; }
+.result-hero-premium h2 { margin: 0 0 10px; color: #202944; font-size: clamp(1.55rem, 3vw, 2.15rem); font-weight: 850; letter-spacing: -.045em; }
+.result-hero-premium p { max-width: 620px; margin: 0 auto; color: #727b91; font-size: .98rem; line-height: 1.65; }
+@keyframes resultRocketIn { from { opacity: 0; transform: translateY(14px) scale(.86) rotate(-8deg); } to { opacity: 1; transform: translateY(0) scale(1) rotate(0); } }
+.result-options-panel {
+    margin: 0 0 24px;
+    padding: 25px;
+    border: 1px solid #e8eaf3;
+    border-radius: 23px;
+    background: linear-gradient(145deg, #fff 0%, #fafaff 100%);
+    box-shadow: 0 10px 30px rgba(35,42,75,.045);
+}
+.result-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 21px; }
+.result-section-heading h3 { margin: 5px 0 4px; color: #252e48; font-size: 1.25rem; font-weight: 820; letter-spacing: -.025em; }
+.result-section-heading p { margin: 0; color: #858da0; font-size: .86rem; }
+.result-options-count { flex: 0 0 auto; padding: 7px 11px; border: 1px solid #e6e3ff; border-radius: 999px; background: #f3f1ff; color: #6258d8; font-size: .75rem; font-weight: 750; }
+.result-option-groups { display: flex; flex-direction: column; gap: 20px; }
+.result-option-group-title { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: #47516a; font-size: .86rem; font-weight: 800; }
+.result-option-group-title i { color: #7669df; }
+.result-option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.result-option-card { display: flex; align-items: flex-start; gap: 11px; min-width: 0; padding: 13px; border: 1px solid #eceef5; border-radius: 15px; background: #fff; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.result-option-card:hover { transform: translateY(-2px); border-color: #d9d4ff; box-shadow: 0 7px 18px rgba(75,65,160,.07); }
+.result-option-icon { flex: 0 0 36px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: #f0efff; color: #695ee0; font-size: .95rem; }
+.result-option-icon.design { background: #fff3e8; color: #df8b3c; }
+.result-option-icon.catalog { background: #eaf7f2; color: #249b73; }
+.result-option-icon.service { background: #eef4ff; color: #5482d5; }
+.result-option-copy { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.result-option-copy strong { color: #303951; font-size: .84rem; font-weight: 780; line-height: 1.35; }
+.result-option-copy small { color: #858da0; font-size: .76rem; line-height: 1.45; }
+.result-option-check { flex: 0 0 auto; margin: 2px 0 0 auto; color: #2eae83; font-size: .82rem; }
+.result-option-grid-compact { margin-top: 0; }
+@media (max-width: 700px) {
+    .result-hero-premium { margin-bottom: 22px; padding: 8px 4px 0; }
+    .result-icon-premium { width: 78px; height: 78px; border-radius: 24px; font-size: 1.9rem; }
+    .result-hero-premium p { font-size: .87rem; line-height: 1.55; }
+    .result-options-panel { padding: 17px 13px; border-radius: 17px; }
+    .result-section-heading { gap: 8px; margin-bottom: 16px; }
+    .result-section-heading h3 { font-size: 1.08rem; }
+    .result-section-heading p { font-size: .77rem; }
+    .result-options-count { padding: 6px 8px; font-size: .68rem; }
+    .result-option-grid { grid-template-columns: 1fr; gap: 8px; }
+    .result-option-card { padding: 11px; border-radius: 13px; }
+    .result-option-copy small { font-size: .74rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .result-icon-premium { animation: none; }
+    .result-option-card { transition: none; }
 }
 
 </style>

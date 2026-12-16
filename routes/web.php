@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\Global\TenantController;
+use App\Http\Controllers\Agent\AgentTenantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicLandingController;
 use App\Http\Controllers\Tenant\PaymentCallbackController;
@@ -21,6 +22,22 @@ use Inertia\Inertia;
 
 Route::get('/create-tenant', [TenantController::class, 'create'])
     ->name('tenant.create');
+
+Route::get('/payment', [TenantController::class, 'payment'])
+    ->name('tenant.payment');
+
+
+Route::get('/personal-data-consent', [TenantController::class, 'PersonalDataConsent'])
+    ->name('tenant.personal-data-consent');
+
+Route::get('/privacy-policy', [TenantController::class, 'privacy'])
+    ->name('tenant.privacy-policy');
+
+Route::post('/tenants', [
+    AgentTenantController::class,
+    'store'
+])->middleware('throttle:5,10');
+
 
 Route::get('calculator/config', [\App\Http\Controllers\Agent\AgentCalculatorController::class, 'getConfig']);
 

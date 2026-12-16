@@ -20,7 +20,10 @@ return [
         'endpoint' => env('MAILGUN_ENDPOINT', 'api.mailgun.net'),
         'scheme' => 'https',
     ],
-
+    'turnstile' => [
+        'secret' => env('TURNSTILE_SECRET_KEY'),
+        'enabled' => env('TURNSTILE_ENABLED', true),
+    ],
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],

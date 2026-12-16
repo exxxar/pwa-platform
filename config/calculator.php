@@ -2,14 +2,14 @@
 
 return [
     'business_types' => [
-        ['id' => 'coffee', 'name' => 'Кофейня', 'description' => 'Кафе, бар, ресторан', 'icon' => 'fa-solid fa-mug-hot', 'gradient' => 'linear-gradient(135deg, #8B4513 0%, #D2691E 100%)', 'basePrice' => 5000, 'enabled' => true],
-        ['id' => 'shop', 'name' => 'Магазин', 'description' => 'Одежда, продукты, электроника', 'icon' => 'fa-solid fa-store', 'gradient' => 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', 'basePrice' => 5000, 'enabled' => true],
-        ['id' => 'beauty', 'name' => 'Салон красоты', 'description' => 'Парикмахерская, барбершоп, SPA', 'icon' => 'fa-solid fa-scissors', 'gradient' => 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', 'basePrice' => 5000, 'enabled' => true],
-        ['id' => 'fitness', 'name' => 'Фитнес-клуб', 'description' => 'Спортзал, йога, танцы', 'icon' => 'fa-solid fa-dumbbell', 'gradient' => 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', 'basePrice' => 5000, 'enabled' => true],
-        ['id' => 'hotel', 'name' => 'Отель', 'description' => 'Гостиница, хостел, апартаменты', 'icon' => 'fa-solid fa-hotel', 'gradient' => 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)', 'basePrice' => 5000, 'enabled' => false], // 🆕 Отключено
-        ['id' => 'auto', 'name' => 'Автосервис', 'description' => 'СТО, мойка, шиномонтаж', 'icon' => 'fa-solid fa-car', 'gradient' => 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)', 'basePrice' => 5000, 'enabled' => true],
-        ['id' => 'delivery', 'name' => 'Доставка', 'description' => 'Курьерская служба, такси', 'icon' => 'fa-solid fa-motorcycle', 'gradient' => 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)', 'basePrice' => 5000, 'enabled' => false], // 🆕 Отключено
-        ['id' => 'other', 'name' => 'Другое', 'description' => 'Любой другой бизнес', 'icon' => 'fa-solid fa-briefcase', 'gradient' => 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)', 'basePrice' => 5000, 'enabled' => true],
+        ['id' => 'coffee', 'name' => 'Кофейня', 'description' => 'Кафе, бар, ресторан', 'icon' => 'fa-solid fa-mug-hot', 'gradient' => 'linear-gradient(135deg, #8B4513 0%, #D2691E 100%)', 'basePrice' => 2100, 'enabled' => true],
+        ['id' => 'shop', 'name' => 'Магазин', 'description' => 'Одежда, продукты, электроника', 'icon' => 'fa-solid fa-store', 'gradient' => 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', 'basePrice' => 2100, 'enabled' => true],
+        ['id' => 'beauty', 'name' => 'Салон красоты', 'description' => 'Парикмахерская, барбершоп, SPA', 'icon' => 'fa-solid fa-scissors', 'gradient' => 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', 'basePrice' => 2100, 'enabled' => true],
+        ['id' => 'fitness', 'name' => 'Фитнес-клуб', 'description' => 'Спортзал, йога, танцы', 'icon' => 'fa-solid fa-dumbbell', 'gradient' => 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', 'basePrice' => 2100, 'enabled' => true],
+        ['id' => 'hotel', 'name' => 'Отель', 'description' => 'Гостиница, хостел, апартаменты', 'icon' => 'fa-solid fa-hotel', 'gradient' => 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)', 'basePrice' => 2100, 'enabled' => false], // 🆕 Отключено
+        ['id' => 'auto', 'name' => 'Автосервис', 'description' => 'СТО, мойка, шиномонтаж', 'icon' => 'fa-solid fa-car', 'gradient' => 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)', 'basePrice' => 2100, 'enabled' => true],
+        ['id' => 'delivery', 'name' => 'Доставка', 'description' => 'Курьерская служба, такси', 'icon' => 'fa-solid fa-motorcycle', 'gradient' => 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)', 'basePrice' => 2100, 'enabled' => false], // 🆕 Отключено
+        ['id' => 'other', 'name' => 'Другое', 'description' => 'Любой другой бизнес', 'icon' => 'fa-solid fa-briefcase', 'gradient' => 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)', 'basePrice' => 2100, 'enabled' => true],
     ],
     'features' => [
         ['id' => 'catalog', 'name' => 'Каталог товаров', 'icon' => 'fa-solid fa-list', 'price' => 0],
@@ -19,8 +19,8 @@ return [
         ['id' => 'push', 'name' => 'Push-уведомления', 'icon' => 'fa-solid fa-bell', 'price' => 5000],
         ['id' => 'booking', 'name' => 'Бронирование столиков', 'icon' => 'fa-solid fa-calendar-check', 'price' => 1500],
         ['id' => 'loyalty', 'name' => 'Программа лояльности', 'icon' => 'fa-solid fa-gift', 'price' => 0],
-        ['id' => 'wheel', 'name' => 'Колесо фортуны', 'icon' => 'fa-solid fa-dice', 'price' => 5000],
-        ['id' => 'chat', 'name' => 'Чат с поддержкой', 'icon' => 'fa-solid fa-comments', 'price' => 2000],
+        ['id' => 'wheel', 'name' => 'Колесо фортуны', 'icon' => 'fa-solid fa-dice', 'price' => 2000],
+        ['id' => 'chat', 'name' => 'Чат с поддержкой', 'icon' => 'fa-solid fa-comments', 'price' => 0],
         ['id' => 'reviews', 'name' => 'Отзывы и рейтинги', 'icon' => 'fa-solid fa-star', 'price' => 0],
         ['id' => 'favorites', 'name' => 'Избранное', 'icon' => 'fa-solid fa-heart', 'price' => 0],
         ['id' => 'history', 'name' => 'История заказов', 'icon' => 'fa-solid fa-clock-rotate-left', 'price' => 0],
@@ -42,19 +42,19 @@ return [
 
     'design_options' => [
         ['id' => 'template', 'name' => 'Готовый шаблон', 'description' => 'Быстрый старт с готовым дизайном', 'icon' => 'fa-solid fa-wand-magic-sparkles', 'price' => 0],
-        ['id' => 'custom', 'name' => 'Кастомизация', 'description' => 'Настройка под ваш бренд', 'icon' => 'fa-solid fa-palette', 'price' => 50000],
-        ['id' => 'unique', 'name' => 'Индивидуальный дизайн', 'description' => 'Эксклюзивный дизайн с нуля', 'icon' => 'fa-solid fa-pen-ruler', 'price' => 50000],
+        ['id' => 'custom', 'name' => 'Кастомизация', 'description' => 'Настройка под ваш бренд', 'icon' => 'fa-solid fa-palette', 'price' => 15000],
+        ['id' => 'unique', 'name' => 'Индивидуальный проект', 'description' => 'Эксклюзивный дизайн сайта с модулем магазина с нуля', 'icon' => 'fa-solid fa-pen-ruler', 'price' => 25000],
     ],
 
     'catalog_options' => [
         ['id' => 'small', 'name' => 'До 50 товаров', 'price' => 0],
-        ['id' => 'medium', 'name' => '50-200 товаров', 'price' => 5000],
-        ['id' => 'large', 'name' => '200-1000 товаров', 'price' => 10000],
-        ['id' => 'huge', 'name' => 'Более 1000 товаров', 'price' => 15000],
+        ['id' => 'medium', 'name' => '50-100 товаров', 'price' => 5000],
+        ['id' => 'large', 'name' => '100-200 товаров', 'price' => 8000],
+        ['id' => 'huge', 'name' => 'Более 200 товаров', 'price' => 12000],
     ],
 
     'additional_services' => [
-        ['id' => 'setup', 'name' => 'Запуск «под ключ»', 'icon' => 'fa-solid fa-rocket', 'price' => 15000, 'recurring' => false],
+        ['id' => 'setup', 'name' => 'Запуск «под ключ»', 'icon' => 'fa-solid fa-rocket', 'price' => 25000, 'recurring' => false],
         ['id' => 'training', 'name' => 'Обучение персонала', 'icon' => 'fa-solid fa-graduation-cap', 'price' => 8000, 'recurring' => false],
         ['id' => 'upload', 'name' => 'Загрузка товаров (до 100 шт.)', 'icon' => 'fa-solid fa-upload', 'price' => 5000, 'recurring' => false],
         ['id' => 'photo', 'name' => 'Фотосъёмка товаров', 'icon' => 'fa-solid fa-camera', 'price' => 20000, 'recurring' => false],

@@ -24,6 +24,7 @@ const props = defineProps({
 const emit = defineEmits(['contacts-submitted']);
 
 const showCalculator = ref(false);
+const showHelpModal = ref(false);
 const savedContact = ref(null);
 const isSubmitting = ref(false);
 const submitError = ref('');
@@ -130,7 +131,7 @@ async function continueToCalculator() {
 </script>
 
 <template>
-    <div v-if="!showCalculator" class="app-builder">
+    <div v-if="!showCalculator" class="app-builder" @keydown.esc="showHelpModal = false">
         <header class="builder-header">
             <div class="header-inner">
                 <div class="brand">
@@ -138,7 +139,7 @@ async function continueToCalculator() {
                         <i class="fa-solid fa-cube"></i>
                     </div>
                     <div>
-                        <strong>MY<span>APP</span></strong>
+                        <strong>MY<span>PWA</span></strong>
                         <small>Конструктор приложений</small>
                     </div>
                 </div>
@@ -151,12 +152,93 @@ async function continueToCalculator() {
                     <small>Шаг 1 из 5</small>
                 </div>
 
-                <div class="header-help">
+                <button
+                    type="button"
+                    class="header-help"
+                    aria-haspopup="dialog"
+                    :aria-expanded="showHelpModal"
+                    @click="showHelpModal = true"
+                >
                     <i class="fa-regular fa-circle-question"></i>
                     <span>Нужна помощь?</span>
-                </div>
+                </button>
             </div>
         </header>
+
+        <div
+            v-if="showHelpModal"
+            class="help-modal-backdrop"
+            role="presentation"
+            @click.self="showHelpModal = false"
+            @keydown.esc="showHelpModal = false"
+        >
+            <section
+                class="help-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="help-modal-title"
+                aria-describedby="help-modal-description"
+            >
+                <div class="help-modal-header">
+                    <div class="help-modal-heading">
+                        <span class="help-modal-icon"><i class="fa-regular fa-circle-question"></i></span>
+                        <div>
+                            <span class="help-modal-eyebrow">МЫ ПОМОЖЕМ РАЗОБРАТЬСЯ</span>
+                            <h2 id="help-modal-title">Как создать приложение?</h2>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        class="help-modal-close"
+                        aria-label="Закрыть окно помощи"
+                        @click="showHelpModal = false"
+                    >
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <p id="help-modal-description" class="help-modal-lead">
+                    Процесс состоит из нескольких простых шагов. Необязательно заранее знать,
+                    какие именно функции нужны вашему бизнесу — конфигурацию можно подобрать в калькуляторе.
+                </p>
+
+                <div class="help-steps">
+                    <article class="help-step">
+                        <span class="help-step-number">01</span>
+                        <div>
+                            <strong>Оставьте контакты</strong>
+                            <p>Укажите имя и телефон. Электронную почту можно добавить по желанию. Контакты сохраняются перед переходом к настройке.</p>
+                        </div>
+                    </article>
+                    <article class="help-step">
+                        <span class="help-step-number">02</span>
+                        <div>
+                            <strong>Соберите конфигурацию</strong>
+                            <p>В калькуляторе выберите подходящие возможности и параметры приложения для вашего бизнеса.</p>
+                        </div>
+                    </article>
+                    <article class="help-step">
+                        <span class="help-step-number">03</span>
+                        <div>
+                            <strong>Посмотрите расчёт</strong>
+                            <p>Система рассчитает стоимость выбранной конфигурации. Расчёт не обязывает вас оформлять заказ.</p>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="help-modal-note">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <span>Можно начать с примерной конфигурации и вернуться к настройкам позже.</span>
+                </div>
+
+                <div class="help-modal-actions">
+                    <button type="button" class="help-modal-primary" @click="showHelpModal = false">
+                        Понятно, продолжить
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+        </div>
 
         <main class="builder-main">
             <div class="builder-intro">
@@ -332,14 +414,26 @@ async function continueToCalculator() {
             </div>
         </main>
 
-        <footer class="builder-footer">
-            <div class="footer-inner">
-                <div class="footer-hint">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    Ваши данные защищены
+        <footer class="site-footer">
+            <div class="site-footer-inner">
+                <div class="site-footer-brand">
+                    <div class="footer-brand-mark"><i class="fa-solid fa-cube"></i></div>
+                    <div>
+                        <strong>MY<span>PWA</span></strong>
+                        <small>Конструктор приложений для бизнеса</small>
+                    </div>
                 </div>
-                <div class="footer-actions">
-                    <span class="selected-hint">Поля со звёздочкой обязательны</span>
+
+                <p class="site-footer-copy">Создавайте цифровые инструменты, которые помогают бизнесу расти.</p>
+
+                <nav class="site-footer-links" aria-label="Правовая информация">
+                    <a :href="privacyPolicyUrl" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a>
+                    <a :href="personalDataConsentUrl" target="_blank" rel="noopener noreferrer">Обработка персональных данных</a>
+                </nav>
+
+                <div class="site-footer-bottom">
+                    <span>© {{ new Date().getFullYear() }} mypwa. Все права защищены.</span>
+                    <span><i class="fa-solid fa-shield-halved"></i> Ваши данные защищены</span>
                 </div>
             </div>
         </footer>
@@ -362,7 +456,8 @@ async function continueToCalculator() {
     --border: #e9eaf2;
 
     min-height: 100vh;
-    padding-bottom: 100px;
+    display: flex;
+    flex-direction: column;
     background:
         radial-gradient(ellipse at 75% 15%, rgba(99,91,255,.07), transparent 35%),
         #f7f8fc;
@@ -460,14 +555,219 @@ async function continueToCalculator() {
     font-size: 13px;
 }
 
+.header-help {
+    border: 0;
+    padding: 10px 13px;
+    border-radius: 10px;
+    background: #f3f2ff;
+    cursor: pointer;
+    font: inherit;
+    transition: background .2s ease, color .2s ease;
+}
+
+.header-help:hover {
+    color: #5147d5;
+    background: #eae8ff;
+}
+
+.header-help:focus-visible,
+.help-modal button:focus-visible {
+    outline: 3px solid rgba(99,91,255,.25);
+    outline-offset: 3px;
+}
+
+/* Help dialog */
+.help-modal-backdrop {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-y: auto;
+    background: rgba(22, 23, 43, .58);
+    backdrop-filter: blur(7px);
+    animation: help-fade-in .18s ease both;
+}
+
+.help-modal {
+    width: min(100%, 590px);
+    max-height: min( calc(100svh - 48px), 760px );
+    overflow-y: auto;
+    padding: 28px;
+    border: 1px solid rgba(255,255,255,.75);
+    border-radius: 22px;
+    background: #fff;
+    color: #252940;
+    box-shadow: 0 28px 90px rgba(18, 19, 43, .28);
+    animation: help-modal-in .22s ease both;
+}
+
+.help-modal-header,
+.help-modal-heading {
+    display: flex;
+    align-items: center;
+}
+
+.help-modal-header {
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.help-modal-heading { gap: 13px; }
+
+.help-modal-icon {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    color: #6258e8;
+    background: #f0efff;
+    font-size: 19px;
+}
+
+.help-modal-eyebrow {
+    display: block;
+    margin-bottom: 5px;
+    color: #7771d9;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.15px;
+}
+
+.help-modal h2 {
+    margin: 0;
+    color: #252940;
+    font-size: 23px;
+    line-height: 1.2;
+    letter-spacing: -.6px;
+}
+
+.help-modal-close {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 10px;
+    color: #777d91;
+    background: #f4f5f9;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.help-modal-close:hover { color: #292d43; background: #e9eaf2; }
+
+.help-modal-lead {
+    margin: 20px 0 22px;
+    color: #74798d;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.help-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.help-step {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 13px;
+    padding: 15px;
+    border: 1px solid #ececf4;
+    border-radius: 13px;
+    background: #fcfcfe;
+}
+
+.help-step-number {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    color: #6258e8;
+    background: #f0efff;
+    font-size: 11px;
+    font-weight: 850;
+}
+
+.help-step strong {
+    display: block;
+    margin: 1px 0 5px;
+    color: #30344a;
+    font-size: 13px;
+}
+
+.help-step p {
+    margin: 0;
+    color: #7d8295;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.help-modal-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 13px 14px;
+    border-radius: 11px;
+    color: #69658f;
+    background: #f5f4ff;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.help-modal-note i { margin-top: 1px; color: #756ce5; }
+
+.help-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
+}
+
+.help-modal-primary {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    background: linear-gradient(135deg, #756dff, #554ce8);
+    box-shadow: 0 6px 16px rgba(99,91,255,.2);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.help-modal-primary:hover { filter: brightness(1.04); }
+
+@keyframes help-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes help-modal-in {
+    from { opacity: 0; transform: translateY(10px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 .header-help i {
     color: var(--accent);
     font-size: 17px;
 }
 
 .builder-main {
+    width: 100%;
+    flex: 1 0 auto;
     max-width: 1320px;
-    margin: auto;
+    margin: 0 auto;
     padding: 65px 35px 50px;
 }
 
@@ -902,16 +1202,83 @@ async function continueToCalculator() {
     color: var(--muted);
 }
 
-.builder-footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 10;
-    background: rgba(255,255,255,.94);
-    border-top: 1px solid var(--border);
-    backdrop-filter: blur(16px);
+.site-footer {
+    flex: 0 0 auto;
+    margin-top: 30px;
+    background: #202039;
+    color: #fff;
 }
+
+.site-footer-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 30px 35px 18px;
+}
+
+.site-footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.footer-brand-mark {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    color: #fff;
+    background: linear-gradient(135deg, #817aff, #5047e5);
+}
+
+.site-footer-brand strong {
+    display: block;
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+.site-footer-brand strong span { color: #918bff; }
+.site-footer-brand small {
+    display: block;
+    margin-top: 3px;
+    color: #a7a5c9;
+    font-size: 10px;
+}
+
+.site-footer-copy {
+    margin: 15px 0 18px;
+    color: #b0afc9;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.site-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.site-footer-links a {
+    color: #d0cfe2;
+    font-size: 11px;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.site-footer-links a:hover { color: #fff; }
+
+.site-footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 15px;
+    color: #85849f;
+    font-size: 10px;
+}
+
+.site-footer-bottom i { color: #70d9a5; margin-right: 5px; }
 
 .footer-inner {
     max-width: 1320px;
@@ -1000,10 +1367,18 @@ async function continueToCalculator() {
         padding: 0 18px;
     }
 
-    .header-progress,
-    .header-help {
+    .header-progress {
         display: none;
     }
+
+    .header-help {
+        display: inline-flex;
+        padding: 8px 10px;
+        gap: 7px;
+        font-size: 11px;
+    }
+
+    .header-help i { font-size: 15px; }
 
     .builder-main {
         padding: 42px 18px 30px;
@@ -1060,7 +1435,6 @@ async function continueToCalculator() {
     }
 }
 
->
 .contact-form {
     display: flex;
     flex-direction: column;
@@ -1113,7 +1487,6 @@ async function continueToCalculator() {
     .contact-form { padding: 19px; gap: 17px; }
     .consent-panel { padding: 15px; }
 }
-<
 
 /* =========================================================
    CONTACT FORM — REFINED RESPONSIVE LAYOUT
@@ -1673,7 +2046,12 @@ async function continueToCalculator() {
     .builder-aside {
         display: flex;
         flex-direction: column;
-        gap: 13px;
+        gap: 12px;
+        padding: 13px;
+        border: 1px solid #e9eaf2;
+        border-radius: 18px;
+        background: rgba(255,255,255,.72);
+        box-shadow: 0 8px 24px rgba(32,36,58,.045);
     }
 
     .preview-card {
@@ -1715,13 +2093,35 @@ async function continueToCalculator() {
 
     .benefits {
         display: grid;
-        grid-template-columns: 1fr;
-        gap: 12px;
-        padding: 3px 4px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        padding: 2px 0 0;
     }
 
     .benefit-item {
-        gap: 10px;
+        min-width: 0;
+        min-height: 88px;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 7px;
+        padding: 10px 8px;
+        border: 1px solid #ececf4;
+        border-radius: 11px;
+        background: #fff;
+    }
+
+    .benefit-item div:last-child {
+        gap: 0;
+    }
+
+    .benefit-item strong {
+        font-size: 9px;
+        line-height: 1.35;
+    }
+
+    .benefit-item span {
+        display: none;
     }
 
     .benefit-icon {
@@ -1749,4 +2149,47 @@ async function continueToCalculator() {
     }
 }
 
+@media (max-width: 650px) {
+    .site-footer { margin-top: 22px; }
+
+    .site-footer-inner { padding: 23px 18px 16px; }
+
+    .site-footer-copy { max-width: 340px; font-size: 11px; }
+
+    .site-footer-links { flex-direction: column; gap: 11px; }
+
+    .site-footer-bottom { flex-direction: column; gap: 8px; font-size: 9px; }
+}
+
+@media (max-width: 380px) {
+    .builder-aside { padding: 10px; }
+    .benefits { gap: 5px; }
+    .benefit-item { padding: 8px 6px; min-height: 84px; }
+    .benefit-item strong { font-size: 8px; }
+}
+
+
+
+@media (max-width: 600px) {
+    .help-modal-backdrop { align-items: flex-end; padding: 12px; }
+    .help-modal {
+        width: 100%;
+        max-height: calc(100svh - 24px);
+        padding: 21px 17px 17px;
+        border-radius: 20px;
+    }
+    .help-modal h2 { font-size: 20px; }
+    .help-modal-lead { margin: 16px 0 17px; font-size: 12px; }
+    .help-step { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 12px; }
+    .help-step-number { width: 32px; height: 32px; border-radius: 9px; font-size: 10px; }
+    .help-step strong { font-size: 12px; }
+    .help-step p { font-size: 10px; }
+    .help-modal-actions { margin-top: 17px; }
+    .help-modal-primary { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .help-modal-backdrop,
+    .help-modal { animation: none; }
+}
 </style>
