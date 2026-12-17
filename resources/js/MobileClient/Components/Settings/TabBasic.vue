@@ -18,7 +18,6 @@
             <h3 class="section-title">
                 <i class="fa-solid fa-display"></i> Режим работы сайта
             </h3>
-
             <div class="form-field">
                 <label>Какую страницу показывать посетителям?</label>
                 <select v-model="form.taplink_mode" @change="emitDirty">
@@ -57,7 +56,12 @@
         <div class="form-section">
             <h3 class="section-title"><i class="fa-solid fa-clock"></i> График работы</h3>
             <div class="schedule-list">
-                <div v-for="(day, i) in form.schedule" :key="i" class="schedule-day" :class="{ 'is-closed': day.closed }">
+                <div
+                    v-for="(day, i) in form.schedule"
+                    :key="i"
+                    class="schedule-day"
+                    :class="{ 'is-closed': day.closed }"
+                >
                     <div class="schedule-day-name">{{ day.day }}</div>
                     <label class="toggle-switch">
                         <input type="checkbox" v-model="day.closed" @change="emitDirty">
@@ -72,7 +76,13 @@
                         </div>
                     </template>
                     <template v-else>
-                        <input type="text" v-model="day.closed_comment" placeholder="Причина выходного" class="closed-comment-input" @input="emitDirty">
+                        <input
+                            type="text"
+                            v-model="day.closed_comment"
+                            placeholder="Причина выходного"
+                            class="closed-comment-input"
+                            @input="emitDirty"
+                        >
                     </template>
                 </div>
             </div>
@@ -108,14 +118,16 @@ export default {
                 name: this.form.title,
                 description: this.form.description,
                 meta: {
+                    taplink_mode: this.form.taplink_mode || 'taplink',
                     company: {
                         phones: this.form.phones,
                         email: this.form.email,
                         links: this.form.links,
-                        schedule: this.form.schedule
-                    }
-                }
+                        schedule: this.form.schedule,
+                    },
+                },
             };
+
             this.$emit('save', payload);
         },
     },

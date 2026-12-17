@@ -112,6 +112,8 @@ export default {
             // ==========================================
             companyForm: {
                 id: null, title: null, description: null,
+                // Режим отображения публичной страницы: taplink или shop
+                taplink_mode: 'taplink',
                 phones: ['+7'], email: null,
                 links: { vk: null, inst: null, map_link: null, site: null },
                 schedule: [
@@ -123,9 +125,6 @@ export default {
                     { day: 'Суббота', start_at: '08:00', end_at: '20:00', closed: false, closed_comment: 'Выходной' },
                     { day: 'Воскресенье', start_at: '08:00', end_at: '20:00', closed: false, closed_comment: 'Выходной' }
                 ]
-            },
-            taplink: {
-                mode: this.form.taplink_mode || 'taplink'
             },
             telegramForm: {
                 enabled: false,
@@ -372,6 +371,15 @@ export default {
             this.companyForm.title = tenant.name || null;
             this.companyForm.description = tenant.description || null;
             const companyMeta = settings.company || {};
+
+            // Режим страницы может храниться на верхнем уровне settings
+            // либо внутри settings.company (поддержка старого формата).
+            this.companyForm.taplink_mode =
+                settings.taplink_mode ??
+                companyMeta.taplink_mode ??
+                tenant.taplink_mode ??
+                'taplink';
+
             this.companyForm.phones = companyMeta.phones || ['+7'];
             this.companyForm.email = companyMeta.email || null;
             this.companyForm.links = companyMeta.links || { vk: null, inst: null, map_link: null, site: null };
